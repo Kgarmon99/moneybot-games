@@ -2,152 +2,969 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="description" content="The official MoneyBot Games arcade: financial literacy, startup strategy, and money skill games built to play fast.">
-    <meta name="theme-color" content="#07111F">
-    <title>MoneyBot Arcade - Financial Literacy Through Play</title>
-    <link rel="icon" href="assets/logo.jpg">
-    <link rel="stylesheet" href="assets/style.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Play MoneyBot Games: fast, mobile-friendly games that teach saving, investing, budgeting, credit, entrepreneurship, and financial safety.">
+    <meta name="theme-color" content="#f5f5f0">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="MoneyBot Games — Learn Money Through Play">
+    <meta property="og:description" content="Arcade games, simulations, and challenges that turn money skills into play.">
+    <meta property="og:image" content="assets/hero-bg.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <title>MoneyBot Games — Learn Money Through Play</title>
+    <link rel="icon" type="image/png" href="assets/moneybot-logo.png">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+:root {
+  --bg: #070d0a;
+  --surface: rgba(255,255,255,0.055);
+  --surface-hover: rgba(255,255,255,0.09);
+  --border: rgba(255,255,255,0.10);
+  --border-strong: rgba(255,255,255,0.16);
+  --accent: #00e676;
+  --accent-dark: #00c853;
+  --accent-amber: #ffc72c;
+  --text: #ffffff;
+  --text-dim: #9db2a7;
+  --text-muted: #6b857d;
+  --shadow: 0 18px 40px rgba(0,0,0,0.35);
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+body::before { content: ""; position: fixed; inset: 0; z-index: -2; background: radial-gradient(circle at 18% 10%, rgba(0,230,118,0.14), transparent 32%), radial-gradient(circle at 86% 0%, rgba(255,199,44,0.08), transparent 26%), linear-gradient(180deg, #070d0a 0%, #050706 55%, #060606 100%); }
+body::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background-image: linear-gradient(rgba(255,255,255,0.022) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.022) 1px, transparent 1px); background-size: 48px 48px; mask-image: linear-gradient(to bottom, black, transparent 78%); }
+a, button, input { font-family: inherit; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid rgba(0,230,118,0.55); outline-offset: 2px; }
+
+/* ===== NAVBAR ===== */
+.nav { position: fixed; top: 0; left: 0; right: 0; background: rgba(4,9,7,0.86); border-bottom: 1px solid rgba(0,230,118,0.12); z-index: 1000; padding: 0 16px; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
+.nav-inner { max-width: 1400px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; height: 54px; gap: 16px; }
+.nav-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--accent); flex-shrink: 0; }
+.nav-logo img { width: 32px; height: 32px; border-radius: 8px; }
+.nav-logo span { font-size: 18px; font-weight: 900; letter-spacing: -0.4px; }
+.nav-search { flex: 1; max-width: 380px; position: relative; }
+.nav-search input { width: 100%; background: rgba(255,255,255,0.07); border: 1px solid var(--border); color: #fff; padding: 9px 36px 9px 14px; border-radius: 10px; font-size: 14px; outline: none; transition: border-color 0.2s, background 0.2s; }
+.nav-search input:focus { border-color: var(--accent); background: rgba(255,255,255,0.09); }
+.nav-search input::placeholder { color: var(--text-muted); }
+.nav-search .clear { position: absolute; background: transparent; border: 0; color: #fff; right: 10px; top: 50%; transform: translateY(-50%); cursor: pointer; opacity: 0.5; font-size: 18px; line-height: 1; }
+.nav-search .clear:hover { opacity: 1; }
+.nav-right { display: flex; align-items: center; gap: 14px; font-size: 12px; color: var(--text-dim); }
+.nav-progress { display: flex; align-items: center; gap: 8px; }
+.xp-bar { width: 90px; height: 5px; background: #222; border-radius: 3px; overflow: hidden; }
+.xp-bar .fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-dark)); border-radius: 3px; transition: width 0.3s; }
+
+/* ===== CATEGORY BAR ===== */
+.cat-bar { position: fixed; top: 54px; left: 0; right: 0; background: rgba(4,9,7,0.84); border-bottom: 1px solid rgba(0,230,118,0.09); z-index: 999; padding: 8px 16px; overflow-x: auto; scrollbar-width: none; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+.cat-bar::-webkit-scrollbar { display: none; }
+.cat-inner { max-width: 1400px; margin: 0 auto; display: flex; gap: 7px; }
+.cat-btn { display: flex; align-items: center; gap: 6px; background: var(--surface); border: 1px solid var(--border); color: #c8d6cf; padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: all 0.2s ease; text-decoration: none; }
+.cat-btn:hover { background: var(--surface-hover); border-color: var(--border-strong); color: #fff; }
+.cat-btn.active { background: var(--accent); color: #000; border-color: var(--accent); }
+.cat-btn .emoji { font-size: 14px; }
+.cat-count { min-width: 18px; border-radius: 999px; padding: 2px 5px; background: rgba(255,255,255,0.10); color: inherit; font-size: 10px; line-height: 1; text-align: center; font-weight: 700; }
+.cat-btn.active .cat-count { background: rgba(0,0,0,0.18); }
+
+/* ===== MAIN CONTENT ===== */
+.main { padding: 122px 16px 56px; max-width: 1400px; margin: 0 auto; }
+
+/* ===== SECTION ===== */
+.section { margin-bottom: 32px; }
+.section-header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 12px; padding: 0 4px; }
+.section-title { font-size: 19px; font-weight: 800; letter-spacing: -0.2px; color: #fff; display: inline-flex; align-items: center; gap: 8px; }
+.section-title .emoji { font-size: 16px; opacity: 0.9; }
+.section-meta { color: var(--text-muted); font-size: 11px; font-weight: 700; letter-spacing: 0.4px; text-transform: uppercase; }
+.see-all { color: var(--accent); text-decoration: none; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; }
+.see-all:hover { text-decoration: underline; }
+
+/* ===== CAROUSEL ===== */
+.carousel-wrap { position: relative; }
+.carousel { display: flex; gap: 14px; overflow-x: auto; scroll-behavior: smooth; scrollbar-width: none; padding: 4px; }
+.carousel::-webkit-scrollbar { display: none; }
+.carousel-arrow { position: absolute; top: 50%; transform: translateY(-50%); width: 36px; height: 36px; background: rgba(7,13,10,0.9); color: var(--accent); border: 1px solid var(--border-strong); border-radius: 50%; font-size: 18px; font-weight: 700; cursor: pointer; z-index: 10; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.2s, background 0.2s, transform 0.2s; box-shadow: var(--shadow); }
+.carousel-wrap:hover .carousel-arrow { opacity: 1; }
+.carousel-arrow:hover { background: var(--accent); color: #000; transform: translateY(-50%) scale(1.05); }
+.carousel-arrow.prev { left: -8px; }
+.carousel-arrow.next { right: -8px; }
+
+/* ===== GAME CARD ===== */
+.game-card { flex-shrink: 0; width: 220px; position: relative; color: #fff; transition: transform 0.2s ease; }
+.game-card-link { display: block; height: 100%; color: inherit; text-decoration: none; }
+.game-card:hover { transform: translateY(-5px); }
+.game-card:hover .game-title { color: var(--accent); }
+.game-card:hover .game-thumb { border-color: rgba(0,230,118,0.35); }
+.game-card:hover .game-thumb::before { opacity: 1; }
+.game-thumb { width: 220px; height: 134px; border-radius: 14px; overflow: hidden; position: relative; background: linear-gradient(135deg, #13261d, #0d1f0d); border: 1px solid var(--border); box-shadow: 0 14px 30px rgba(0,0,0,0.28); transition: border-color 0.2s; }
+.game-thumb::before { content: "▶"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 28px; color: #fff; background: rgba(0,0,0,0.42); opacity: 0; transition: opacity 0.2s; z-index: 2; pointer-events: none; text-shadow: 0 2px 8px rgba(0,0,0,0.6); }
+.game-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.game-thumb::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.5), transparent 62%); pointer-events: none; }
+.game-thumb .diff { position: absolute; left: 8px; bottom: 8px; z-index: 1; font-size: 9px; font-weight: 900; padding: 3px 6px; text-transform: uppercase; border-radius: 999px; background: rgba(0,0,0,0.72); color: #fff; border: 1px solid rgba(255,255,255,0.16); }
+.status-badge { position: absolute; left: 8px; top: 8px; z-index: 2; border-radius: 999px; padding: 4px 7px; background: rgba(4,13,8,0.82); border: 1px solid rgba(105,240,174,0.34); color: #69f0ae; font-size: 8px; font-weight: 900; letter-spacing: 0.6px; text-transform: uppercase; }
+.status-badge.flagship { background: var(--accent-amber); color: #1a1400; border-color: var(--accent-amber); }
+.fallback-thumb { height: 100%; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at 50% 30%, rgba(0,230,118,0.22), transparent 48%), #101c16; color: var(--accent); font-size: 40px; font-weight: 900; }
+.favorite-btn { position: absolute; top: 7px; right: 7px; z-index: 3; width: 36px; height: 36px; border: 1px solid rgba(255,255,255,0.22); border-radius: 50%; color: #fff; background: rgba(0,0,0,0.65); cursor: pointer; font-size: 17px; display: grid; place-items: center; transition: transform 0.15s, background 0.15s, border-color 0.15s; }
+.favorite-btn:hover, .favorite-btn[aria-pressed="true"] { color: #07110d; background: var(--accent-amber); border-color: var(--accent-amber); transform: scale(1.08); }
+.game-info { padding: 9px 4px 0; }
+.game-title { font-size: 13px; font-weight: 700; line-height: 1.35; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff; transition: color 0.2s; }
+.game-meta { display: flex; gap: 6px; align-items: center; color: var(--text-muted); font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; }
+.game-objective { min-height: 34px; margin-top: 5px; color: var(--text-dim); font-size: 11px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.topic-label { color: #69f0ae; }
+
+/* ===== HERO / LAUNCHPAD ===== */
+.launchpad { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(260px, 0.75fr); gap: 16px; margin-bottom: 28px; align-items: stretch; }
+.launch-copy { min-height: 300px; border: 1px solid rgba(0,230,118,0.18); border-radius: 20px; padding: 34px; background: linear-gradient(135deg, rgba(0,230,118,0.10), rgba(255,255,255,0.03)), url('assets/hero-bg.png') center/cover; position: relative; overflow: hidden; }
+.launch-copy::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, rgba(0,0,0,0.78) 0%, rgba(0,0,0,0.42) 55%, rgba(0,0,0,0.12) 100%); pointer-events: none; }
+.launch-inner { position: relative; z-index: 1; max-width: 680px; }
+.eyebrow { color: var(--accent); font-size: 11px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 12px; }
+.launch-title { font-size: clamp(36px, 6vw, 72px); line-height: 0.95; font-weight: 900; letter-spacing: -1.5px; margin-bottom: 14px; text-shadow: 0 4px 24px rgba(0,0,0,0.55); }
+.launch-subtitle { color: #d0e8d8; font-size: 16px; line-height: 1.55; max-width: 520px; margin-bottom: 20px; text-shadow: 0 2px 12px rgba(0,0,0,0.45); }
+.launch-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.launch-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 42px; border-radius: 11px; padding: 0 16px; color: #03110a; background: var(--accent); font-weight: 800; text-decoration: none; border: 1px solid var(--accent); font-size: 13px; transition: transform 0.15s, background 0.15s, box-shadow 0.15s; }
+.launch-btn:hover { background: #00ff88; transform: translateY(-1px); box-shadow: 0 8px 20px rgba(0,230,118,0.25); }
+.launch-btn.secondary { background: rgba(0,0,0,0.35); color: #fff; border-color: rgba(255,255,255,0.18); }
+.launch-btn.secondary:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.28); box-shadow: none; }
+.learning-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: -12px 0 28px; }
+.learning-chip { min-height: 78px; width: 100%; text-align: left; cursor: pointer; color: inherit; border: 1px solid var(--border); border-radius: 14px; padding: 13px; background: var(--surface); transition: transform 0.2s, border-color 0.2s, background 0.2s; }
+.learning-chip:hover, .learning-chip:focus-visible { transform: translateY(-2px); border-color: rgba(0,230,118,0.35); background: rgba(0,230,118,0.07); }
+.learning-chip strong { display: flex; justify-content: space-between; gap: 8px; color: #fff; font-size: 12px; margin-bottom: 4px; }
+.learning-chip strong em { color: var(--accent); font-style: normal; font-size: 10px; background: rgba(0,230,118,0.12); padding: 1px 5px; border-radius: 999px; }
+.learning-chip span { color: var(--text-dim); font-size: 11px; line-height: 1.35; }
+.stat-stack { display: grid; gap: 12px; }
+.stat-card { border: 1px solid var(--border); border-radius: 16px; padding: 18px; background: rgba(5,10,8,0.65); box-shadow: inset 0 1px 0 rgba(255,255,255,0.05); display: flex; flex-direction: column; justify-content: space-between; min-height: 92px; }
+.stat-value { font-size: 28px; font-weight: 900; color: var(--accent); line-height: 1; margin-bottom: 6px; }
+.stat-label { color: var(--text-dim); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px; }
+.hero { display: flex; gap: 16px; margin-bottom: 32px; overflow-x: auto; scroll-behavior: smooth; scrollbar-width: none; padding: 4px; }
+.hero::-webkit-scrollbar { display: none; }
+.hero-card { flex-shrink: 0; width: 300px; height: 168px; border-radius: 16px; overflow: hidden; position: relative; text-decoration: none; color: #fff; border: 1px solid var(--border); box-shadow: 0 14px 30px rgba(0,0,0,0.25); transition: transform 0.2s, border-color 0.2s; }
+.hero-card:hover { transform: translateY(-3px); border-color: rgba(0,230,118,0.3); }
+.hero-card img { width: 100%; height: 100%; object-fit: cover; }
+.hero-card .overlay { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.88) 0%, rgba(0,0,0,0.3) 50%, transparent 100%); display: flex; flex-direction: column; justify-content: flex-end; padding: 18px; }
+.hero-card .title { font-size: 17px; font-weight: 800; margin-bottom: 3px; }
+.hero-card .tag { font-size: 11px; color: var(--accent); text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; }
+
+/* ===== SEARCH RESULTS ===== */
+.search-results { display: none; }
+.search-results.active { display: block; }
+.search-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+.no-results { text-align: center; padding: 48px 20px; color: var(--text-muted); font-size: 15px; border: 1px dashed var(--border); border-radius: 14px; background: var(--surface); }
+
+/* ===== FOOTER ===== */
+.footer { text-align: center; padding: 44px 20px; color: var(--text-muted); font-size: 12px; border-top: 1px solid rgba(255,255,255,0.07); margin-top: 36px; display: flex; flex-direction: column; gap: 8px; }
+.footer a { color: var(--text-dim); text-decoration: none; transition: color 0.2s; }
+.footer a:hover { color: var(--accent); }
+.footer-links { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+.footer-copy { color: #4a5e55; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+    .nav-inner { flex-wrap: wrap; height: auto; padding: 9px 0; }
+    .nav-search { order: 3; width: 100%; max-width: none; margin-top: 6px; }
+    .main { padding: 150px 10px 40px; }
+    .launchpad { grid-template-columns: 1fr; }
+    .launch-copy { min-height: 360px; padding: 24px; }
+    .launch-title { font-size: 40px; }
+    .launch-subtitle { font-size: 14px; }
+    .learning-strip { grid-template-columns: 1fr 1fr; margin-top: -10px; }
+    .stat-stack { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat-card { padding: 12px; min-height: auto; }
+    .stat-value { font-size: 22px; }
+    .stat-label { font-size: 9px; }
+    .game-card { width: 184px; }
+    .game-thumb { width: 184px; height: 112px; }
+    .game-objective { min-height: 32px; }
+    .hero-card { width: 260px; height: 146px; }
+    .carousel-arrow { display: none; }
+    .section-title { font-size: 17px; }
+}
+@media (max-width: 520px) {
+    .nav-logo span { font-size: 16px; }
+    .nav-right { display: none; }
+    .cat-btn { padding: 7px 10px; font-size: 11px; }
+    .launch-copy { min-height: 340px; }
+    .launch-title { font-size: 32px; }
+    .launch-actions { align-items: stretch; }
+    .launch-btn { width: 100%; }
+    .learning-strip { grid-template-columns: 1fr; }
+    .stat-stack { grid-template-columns: 1fr; }
+    .footer { padding: 32px 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+</style>
+    <link rel="stylesheet" href="signal.css">
 </head>
 <body>
-    <div class="app-shell">
-        <header class="header">
-            <a class="brand" href="../" aria-label="MoneyBot Arcade home">
-                <span class="brand-mark"><img src="assets/logo.jpg" alt="MoneyBot"></span>
-                <span>
-                    <span class="brand-title">MoneyBot Arcade</span>
-                    <span class="brand-subtitle">Financial literacy through play</span>
-                </span>
+    <nav class="nav">
+        <div class="nav-inner">
+            <a href="#" class="nav-logo" aria-label="MoneyBot Games home">
+                <img src="assets/moneybot-logo.png" alt="MoneyBot">
+                <span>MoneyBot Games</span>
             </a>
-            <div class="header-actions">
-                <span class="nav-pill nav-pill-live">Official</span>
-                <a class="nav-pill" href="#all-games">All games</a>
-                <span class="stat-pill"><strong id="game-count">20</strong> games</span>
+            <div class="nav-search">
+                <label for="searchInput" class="sr-only">Search games</label>
+                <input type="search" id="searchInput" placeholder="Search games..." aria-label="Search games">
+                <button type="button" class="clear" onclick="clearSearch()" aria-label="Clear search">×</button>
             </div>
-        </header>
-
-        <main>
-            <section class="hero">
-                <div class="hero-main">
-                    <div class="hero-copy">
-                        <div class="eyebrow">MoneyBot game suite</div>
-                        <h1>Play your way to sharper money instincts.</h1>
-                        <p>Classic finance games, startup school challenges, arcade experiments, and practice labs now live in one polished dashboard.</p>
-                        <div class="hero-actions">
-                            <a class="primary-button" href="../games/cashflow-runner/">Play Cashflow Runner</a>
-                            <a class="secondary-button" href="#all-games">Browse all games</a>
-                        </div>
-                        <div class="hero-strip" aria-label="Featured MoneyBot game thumbnails">
-                            <a href="../moneybot-rush-pro/" style="--accent: var(--mb-green);">
-                                <img src="assets/thumbnails/investment-tycoon.png" alt="">
-                                <span>Tycoon</span>
-                            </a>
-                            <a href="../games/runway-rush/" style="--accent: var(--mb-red);">
-                                <img src="assets/thumbnails/burn-rate.png" alt="">
-                                <span>Runway</span>
-                            </a>
-                            <a href="../market-surfers/" style="--accent: var(--mb-blue);">
-                                <img src="assets/thumbnails/market-surfers.png" alt="">
-                                <span>Arcade</span>
-                            </a>
-                            <a href="../apps/speaking-mastery/" style="--accent: var(--mb-gold);">
-                                <img src="assets/thumbnails/speaking-mastery.png" alt="">
-                                <span>Labs</span>
-                            </a>
-                        </div>
-                    </div>
-                    <div class="hero-stats">
-                        <div class="hero-stat">
-                            <strong id="classic-count">8</strong>
-                            <span>Classic finance games</span>
-                        </div>
-                        <div class="hero-stat">
-                            <strong>9</strong>
-                            <span>Startup school games</span>
-                        </div>
-                        <div class="hero-stat">
-                            <strong id="games-completed">0</strong>
-                            <span>Classic games with local progress</span>
-                        </div>
-                    </div>
+            <div class="nav-right">
+                <button class="theme-toggle" type="button" id="themeToggle" aria-pressed="false" aria-label="Turn on dark mode">
+                    <span class="theme-toggle-track" aria-hidden="true"><span class="theme-toggle-thumb"></span></span>
+                    <span class="theme-toggle-label">Dark</span>
+                </button>
+                <div class="nav-progress" id="navProgress" style="display:none">
+                    <span>Lvl <b id="playerLvl">1</b></span>
+                    <div class="xp-bar"><div class="fill" id="xpFill" style="width:0%"></div></div>
                 </div>
+            </div>
 
-                <aside class="hero-side">
-                    <div class="featured-card">
-                        <div class="featured-top">
-                            <div>
-                                <div class="label">Featured</div>
-                                <h2>Cashflow Runner</h2>
-                                <p>Collect recurring income, dodge debt pressure, and finish the quarter with runway intact.</p>
-                            </div>
-                            <div class="mascot-orb"><img src="assets/mascot.jpg" alt="MoneyBot mascot"></div>
-                        </div>
-                        <div class="featured-bottom">
-                            <a class="play-button" href="../games/cashflow-runner/">Play now</a>
-                        </div>
-                    </div>
 
-                    <div class="progress-panel">
-                        <div class="progress-head">
-                            <div>
-                                <div class="progress-title">Classic progress</div>
-                                <div class="progress-copy"><span id="progress-label">0</span> of 8 tracked locally</div>
-                            </div>
-                            <span class="tag" style="--accent: var(--mb-gold);">local</span>
-                        </div>
-                        <div class="progress-track">
-                            <div class="progress-fill" id="progress-fill"></div>
-                        </div>
-                    </div>
 
-                    <div class="arcade-pulse" aria-label="Arcade pulse">
-                        <div class="pulse-copy">
-                            <div class="label">Arcade pulse</div>
-                            <h2>Fresh sauce restored.</h2>
-                            <p>Real thumbnails, richer cards, hover motion, filters, and local progress back in one official hub.</p>
-                        </div>
-                        <div class="pulse-stack" aria-hidden="true">
-                            <img src="assets/thumbnails/growth-loops.png" alt="">
-                            <img src="assets/thumbnails/the-term-sheet.png" alt="">
-                            <img src="assets/thumbnails/wealth-tower.png" alt="">
-                        </div>
-                    </div>
-                </aside>
-            </section>
-
-            <section class="section">
-                <div class="section-header">
-                    <div>
-                        <h2 class="section-title">Collections</h2>
-                        <p class="section-subtitle">Quick paths into the biggest game groups.</p>
-                    </div>
-                </div>
-                <div class="collection-grid" id="collections"></div>
-            </section>
-
-            <section class="section" id="all-games">
-                <div class="section-header">
-                    <div>
-                        <h2 class="section-title">All Games</h2>
-                        <p class="section-subtitle">Every playable MoneyBot build currently deployed.</p>
-                    </div>
-                    <div class="filters" aria-label="Game filters">
-                        <button class="filter-button active" type="button" data-filter="all">All</button>
-                        <button class="filter-button" type="button" data-filter="classic">Classic</button>
-                        <button class="filter-button" type="button" data-filter="startup">Startup</button>
-                        <button class="filter-button" type="button" data-filter="arcade">Arcade</button>
-                        <button class="filter-button" type="button" data-filter="lab">Labs</button>
-                    </div>
-                </div>
-                <div class="game-grid" id="game-grid"></div>
-            </section>
-        </main>
-
-        <footer class="footer">
-            Powered by MoneyBot. Educational content only, not investment advice.
-        </footer>
+        </div>
+    </nav>
+    
+    <div class="cat-bar">
+        <div class="cat-inner" aria-label="Browse games by money topic">
+            <button class="cat-btn active" data-filter="all" onclick="setFilter('all', this)">All <span class="cat-count" data-count="all">0</span></button>
+            <button class="cat-btn" data-filter="money-basics" onclick="setFilter('money-basics', this)">Money Basics <span class="cat-count" data-count="money-basics">0</span></button>
+            <button class="cat-btn" data-filter="budgeting-and-saving" onclick="setFilter('budgeting-and-saving', this)">Budget & Save <span class="cat-count" data-count="budgeting-and-saving">0</span></button>
+            <button class="cat-btn" data-filter="credit-and-debt" onclick="setFilter('credit-and-debt', this)">Credit & Debt <span class="cat-count" data-count="credit-and-debt">0</span></button>
+            <button class="cat-btn" data-filter="investing" onclick="setFilter('investing', this)">Investing <span class="cat-count" data-count="investing">0</span></button>
+            <button class="cat-btn" data-filter="entrepreneurship" onclick="setFilter('entrepreneurship', this)">Business <span class="cat-count" data-count="entrepreneurship">0</span></button>
+            <button class="cat-btn" data-filter="retirement-and-taxes" onclick="setFilter('retirement-and-taxes', this)">Retirement & Taxes <span class="cat-count" data-count="retirement-and-taxes">0</span></button>
+            <button class="cat-btn" data-filter="crypto-safety" onclick="setFilter('crypto-safety', this)">Crypto Safety <span class="cat-count" data-count="crypto-safety">0</span></button>
+            <button class="cat-btn" data-filter="life-skills" onclick="setFilter('life-skills', this)">Life Skills <span class="cat-count" data-count="life-skills">0</span></button>
+            <button class="cat-btn" data-filter="tools" onclick="setFilter('tools', this)">Tools <span class="cat-count" data-count="tools">0</span></button>
+        </div>
     </div>
 
-    <script src="assets/app.js" defer></script>
+    <main class="main" id="mainContent">
+        <!-- LAUNCHPAD -->
+        <div class="launchpad">
+            <section class="launch-copy">
+                <div class="launch-inner">
+                    <img class="launch-logo" src="assets/moneybot-logo.png" alt="MoneyBot" width="633" height="633">
+                    <div class="eyebrow">MoneyBot Arcade / full game library</div>
+                    <h1 class="launch-title">Play your way to <span>sharper money instincts.</span></h1>
+                    <p class="launch-subtitle">The thumbnail-first arcade is back: MoneyBot originals, life-skills simulations, tools, and labs builds stay visible on the homepage with readiness handled as metadata.</p>
+                    <div class="launch-actions">
+                        <a class="launch-btn" href="#sections">Browse all games</a>
+                        <a class="launch-btn secondary" href="../play/?game=fraud-or-nah&preview=1" onclick="trackPlay('Fraud or Nah','../play/?game=fraud-or-nah&preview=1','education','medium')">Play Fraud or Nah</a>
+                        <a class="launch-btn secondary" href="#sections" onclick="setFilterFromAction('budgeting-and-saving')">Budgeting</a>
+                        <a class="launch-btn secondary" href="#sections" onclick="setFilterFromAction('life-skills')">Life Skills</a>
+                        <a class="launch-btn secondary" href="#sections" onclick="setFilterFromAction('tools')">Tools</a>
+                    </div>
+                </div>
+            </section>
+            <aside class="stat-stack" aria-label="Arcade stats">
+                <div class="stat-card">
+                    <div class="stat-value" id="statGames">2</div>
+                    <div class="stat-label">Games on homepage</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="statCategories">10</div>
+                    <div class="stat-label">Learning lanes</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="statProgress">XP</div>
+                    <div class="stat-label">Progress saved locally</div>
+                </div>
+            </aside>
+        </div>
+
+        <div class="learning-strip" aria-label="Featured learning tracks">
+            <button class="learning-chip" type="button" onclick="setFilterFromAction('entrepreneurship')"><strong>Build income <em data-count="entrepreneurship">0</em></strong><span>Pricing, revenue, side hustles, and sustainable business runway.</span></button>
+            <button class="learning-chip" type="button" onclick="setFilterFromAction('budgeting-and-saving')"><strong>Budget and save <em data-count="budgeting-and-saving">0</em></strong><span>Cash flow, emergency funds, spending choices, and resilient habits.</span></button>
+            <button class="learning-chip" type="button" onclick="setFilterFromAction('investing')"><strong>Grow wealth <em data-count="investing">0</em></strong><span>Compounding, diversification, markets, and smart risk.</span></button>
+            <button class="learning-chip" type="button" onclick="setFilterFromAction('credit-and-debt')"><strong>Use credit wisely <em data-count="credit-and-debt">0</em></strong><span>APR, borrowing cost, repayment pressure, and financial flexibility.</span></button>
+        </div>
+        
+        <!-- HERO -->
+        <div class="hero" id="hero"></div>
+        
+        <!-- SEARCH RESULTS -->
+        <div class="search-results" id="searchResults">
+            <div class="section-header">
+                <span class="section-title" id="resultsTitle">Search Results</span>
+            </div>
+            <div class="search-grid" id="searchGrid"></div>
+        </div>
+        
+        <!-- SECTIONS -->
+        <div id="sections">
+
+        </div>
+    </main>
+    
+    <footer class="footer">
+        <p>MoneyBot Gaming — Original financial education through play.</p>
+        <p class="footer-links"><a href="https://getmoneybot.com">GetMoneyBot.com</a> · <a href="./">Flagships</a> · <a href="../labs/">Studio Labs</a> · <a href="info.html">Safety, IP & accessibility</a></p>
+        <p class="footer-copy">© MoneyBot. Educational content only. Not investment advice.</p>
+    </footer>
+
+    <!-- COMING SOON POPUP MODAL (MAXIMALIST CYBERPUNK) -->
+    <div id="comingSoonPopup" class="mb-popup-overlay" role="dialog" aria-modal="true" aria-labelledby="comingSoonTitle" aria-describedby="comingSoonText">
+        <div class="mb-popup-content">
+            <div class="mb-popup-grid"></div>
+            <button class="mb-popup-close" onclick="closeComingSoon()">&times;</button>
+            <div class="mb-popup-icon" id="comingSoonEmoji">🚀</div>
+            <h2 class="mb-popup-title" id="comingSoonTitle">Coming Soon!</h2>
+            <p class="mb-popup-text" id="comingSoonText">This feature is currently in development. Check back soon for updates!</p>
+            <button class="mb-popup-btn" onclick="closeComingSoon()">Got it! <span style="font-size:14px">►</span></button>
+        </div>
+    </div>
+    <style>
+    .mb-popup-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.82); z-index: 9999; align-items: center; justify-content: center; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+    .mb-popup-content { background: linear-gradient(145deg, rgba(16,22,18,0.96), rgba(6,10,8,0.96)); border: 1px solid rgba(0, 230, 118, 0.35); border-radius: 20px; padding: 40px 32px; max-width: 380px; width: 90%; text-align: center; position: relative; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.55); animation: mbPopIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+    .mb-popup-grid { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background-image: linear-gradient(rgba(0, 230, 118, 0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 230, 118, 0.04) 1px, transparent 1px); background-size: 20px 20px; z-index: 0; opacity: 0.5; pointer-events: none; }
+    .mb-popup-close { position: absolute; top: 12px; right: 16px; background: none; border: none; color: rgba(255,255,255,0.35); font-size: 28px; cursor: pointer; line-height: 1; transition: 0.2s; z-index: 2; }
+    .mb-popup-close:hover { color: var(--accent); transform: rotate(90deg); }
+    .mb-popup-icon { font-size: 52px; margin-bottom: 16px; position: relative; z-index: 1; animation: mbFloat 3s ease-in-out infinite; }
+    .mb-popup-title { color: #fff; font-size: 22px; margin-bottom: 10px; font-weight: 900; letter-spacing: -0.2px; position: relative; z-index: 1; }
+    .mb-popup-text { color: var(--text-dim); font-size: 14px; line-height: 1.55; margin-bottom: 24px; position: relative; z-index: 1; font-weight: 500; }
+    .mb-popup-btn { background: var(--accent); color: #000; border: none; padding: 14px 24px; border-radius: 11px; font-size: 14px; font-weight: 800; cursor: pointer; width: 100%; transition: transform 0.15s, background 0.15s; position: relative; z-index: 1; }
+    .mb-popup-btn:hover { transform: translateY(-2px); background: #00ff88; }
+    .mb-popup-btn:active { transform: translateY(1px); }
+    @keyframes mbPopIn { 0% { transform: scale(0.92) translateY(16px); opacity: 0; } 100% { transform: scale(1) translateY(0); opacity: 1; } }
+    @keyframes mbFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    </style>
+
+    <script>
+        // ===== GAME DATA =====
+        let games = [];
+        let filteredGames = [];
+        let flagshipIds = [];
+        let newIds = [];
+        let labSpotlightGames = [];
+        let toolGames = [];
+        let manifestCache = { games: [] };
+        const toolThumbnailOverrides = {
+            'calculator-compound': 'assets/thumbnails/tool-calculator-compound.webp',
+            'calculator-mortgage': 'assets/thumbnails/tool-calculator-mortgage.webp',
+            'calculator-debt': 'assets/thumbnails/tool-calculator-debt.webp',
+            'simulator-budget': 'assets/thumbnails/tool-simulator-budget.webp',
+            'bot-fire-calculator': 'assets/thumbnails/tool-bot-fire-calculator.webp'
+        };
+        const homepagePlaytestIds = new Set(['fraud-or-nah', 'the-term-sheet', 'growth-loops']);
+        const hiddenHomepageIds = new Set(['bot-fire-forge', 'flappybot']);
+        const externalLabGames = [
+            {
+                id: 'money-ninja',
+                title: 'Money Ninja',
+                externalUrl: 'https://1d061b0f-39ab-41be-92dc-b1b98568f9f5-00-13extlob4qtzf.worf.replit.dev/',
+                thumbnail: 'assets/thumbnails/money-ninja.webp',
+                learningObjective: 'Play the Money Ninja prototype as a separate MoneyBot arcade experiment.',
+                topic: 'money-basics',
+                genres: ['arcade', 'labs'],
+                difficulty: 'easy',
+                playtimeMinutes: 3,
+                status: 'prototype',
+                releaseTier: 'labs'
+            }
+        ].map(normalizeGame);
+        const lifeSkillGames = [
+            {
+                id: 'life-write-a-check',
+                title: 'Write a Check',
+                externalUrl: 'https://write-a-check.vercel.app/',
+                thumbnail: 'assets/thumbnails/life-write-a-check.webp',
+                learningObjective: 'Practice filling out a personal check with fictional demo information.',
+                topic: 'money-basics',
+                genres: ['simulation', 'life-skills'],
+                difficulty: 'easy',
+                playtimeMinutes: 4,
+                status: 'prototype',
+                releaseTier: 'labs'
+            },
+            {
+                id: 'life-read-a-paycheck',
+                title: 'Read a Paycheck',
+                externalUrl: 'https://read-a-paycheck.vercel.app/',
+                thumbnail: 'assets/thumbnails/life-read-a-paycheck.webp',
+                learningObjective: 'Read paycheck details and connect gross pay, deductions, and net pay.',
+                topic: 'retirement-and-taxes',
+                genres: ['simulation', 'life-skills'],
+                difficulty: 'easy',
+                playtimeMinutes: 5,
+                status: 'prototype',
+                releaseTier: 'labs'
+            },
+            {
+                id: 'life-read-a-pay-stub',
+                title: 'Read a Pay Stub',
+                externalUrl: 'https://read-a-pay-stub.vercel.app/',
+                thumbnail: 'assets/thumbnails/life-read-a-pay-stub.webp',
+                learningObjective: 'Identify earnings, taxes, deductions, and take-home pay on a sample pay stub.',
+                topic: 'retirement-and-taxes',
+                genres: ['simulation', 'life-skills'],
+                difficulty: 'easy',
+                playtimeMinutes: 5,
+                status: 'prototype',
+                releaseTier: 'labs'
+            },
+            {
+                id: 'life-w4-simulator',
+                title: 'W-4 Simulator',
+                externalUrl: 'https://w-4-simulator.vercel.app/',
+                thumbnail: 'assets/thumbnails/life-w-4-simulator.webp',
+                learningObjective: 'Practice how W-4 choices affect fictional paycheck withholding.',
+                topic: 'retirement-and-taxes',
+                genres: ['simulation', 'life-skills'],
+                difficulty: 'medium',
+                playtimeMinutes: 6,
+                status: 'prototype',
+                releaseTier: 'labs'
+            },
+            {
+                id: 'life-w2-simulator',
+                title: 'W-2 Simulator',
+                externalUrl: 'https://w-2-simulator.vercel.app/',
+                thumbnail: 'assets/thumbnails/life-w-2-simulator.webp',
+                learningObjective: 'Learn where wages, withholding, and employer information appear on a W-2.',
+                topic: 'retirement-and-taxes',
+                genres: ['simulation', 'life-skills'],
+                difficulty: 'medium',
+                playtimeMinutes: 6,
+                status: 'prototype',
+                releaseTier: 'labs'
+            },
+            {
+                id: 'life-1040-tax-return',
+                title: '1040 Tax Return',
+                externalUrl: 'https://1040-tax-return.vercel.app/',
+                thumbnail: 'assets/thumbnails/life-1040-tax-return.webp',
+                learningObjective: 'Walk through a fictional 1040 tax return flow and common line items.',
+                topic: 'retirement-and-taxes',
+                genres: ['simulation', 'life-skills'],
+                difficulty: 'medium',
+                playtimeMinutes: 8,
+                status: 'prototype',
+                releaseTier: 'labs'
+            },
+            {
+                id: 'life-i9-employment-form',
+                title: 'I-9 Employment Form',
+                externalUrl: 'https://i-9-employment-form.vercel.app/',
+                thumbnail: 'assets/thumbnails/life-i-9-employment-form.webp',
+                learningObjective: 'Practice the identity and employment eligibility steps in a demo I-9 flow.',
+                topic: 'entrepreneurship',
+                genres: ['simulation', 'life-skills'],
+                difficulty: 'easy',
+                playtimeMinutes: 5,
+                status: 'prototype',
+                releaseTier: 'labs'
+            },
+            {
+                id: 'life-direct-deposit-form',
+                title: 'Direct Deposit Form',
+                externalUrl: 'https://direct-deposit-form.vercel.app/',
+                thumbnail: 'assets/thumbnails/life-direct-deposit-form.webp',
+                learningObjective: 'Practice routing number, account number, and deposit choice fields safely with demo data.',
+                topic: 'money-basics',
+                genres: ['simulation', 'life-skills'],
+                difficulty: 'easy',
+                playtimeMinutes: 4,
+                status: 'prototype',
+                releaseTier: 'labs'
+            },
+            {
+                id: 'life-bank-account-application',
+                title: 'Bank Account Application',
+                externalUrl: 'https://bank-account-application.vercel.app/',
+                thumbnail: 'assets/thumbnails/life-bank-account-application.webp',
+                learningObjective: 'Practice the fields and decisions in a basic bank account application.',
+                topic: 'money-basics',
+                genres: ['simulation', 'life-skills'],
+                difficulty: 'easy',
+                playtimeMinutes: 6,
+                status: 'prototype',
+                releaseTier: 'labs'
+            },
+            {
+                id: 'life-debit-card-activation',
+                title: 'Debit Card Activation',
+                externalUrl: 'https://moneybot-debit-card-activation.vercel.app/',
+                thumbnail: 'assets/thumbnails/life-debit-card-activation.webp',
+                learningObjective: 'Practice safe debit card activation steps without using real card data.',
+                topic: 'money-basics',
+                genres: ['simulation', 'life-skills'],
+                difficulty: 'easy',
+                playtimeMinutes: 4,
+                status: 'prototype',
+                releaseTier: 'labs'
+            },
+            {
+                id: 'life-lease-agreement',
+                title: 'Lease Agreement',
+                externalUrl: 'https://moneybot-lease-agreement.vercel.app/',
+                thumbnail: 'assets/thumbnails/life-lease-agreement.webp',
+                learningObjective: 'Spot key lease terms like rent, due dates, deposits, fees, and responsibilities.',
+                topic: 'money-basics',
+                genres: ['simulation', 'life-skills'],
+                difficulty: 'medium',
+                playtimeMinutes: 7,
+                status: 'prototype',
+                releaseTier: 'labs'
+            },
+            {
+                id: 'life-rental-application',
+                title: 'Rental Application',
+                externalUrl: 'https://moneybot-rental-application.vercel.app/',
+                thumbnail: 'assets/thumbnails/life-rental-application.webp',
+                learningObjective: 'Practice a rental application flow with fictional identity, income, and reference data.',
+                topic: 'money-basics',
+                genres: ['simulation', 'life-skills'],
+                difficulty: 'medium',
+                playtimeMinutes: 6,
+                status: 'prototype',
+                releaseTier: 'labs'
+            },
+            {
+                id: 'life-employment-offer',
+                title: 'Employment Offer',
+                externalUrl: 'https://employment-offer.vercel.app/',
+                thumbnail: 'assets/thumbnails/life-employment-offer.webp',
+                learningObjective: 'Review compensation, start date, benefits, and conditions in a sample job offer.',
+                topic: 'entrepreneurship',
+                genres: ['simulation', 'life-skills'],
+                difficulty: 'easy',
+                playtimeMinutes: 5,
+                status: 'prototype',
+                releaseTier: 'labs'
+            },
+            {
+                id: 'life-benefits-enrollment',
+                title: 'Benefits Enrollment',
+                externalUrl: 'https://benefits-enrollment.vercel.app/',
+                thumbnail: 'assets/thumbnails/life-benefits-enrollment.webp',
+                learningObjective: 'Practice comparing benefit choices and enrolling with fictional workplace data.',
+                topic: 'retirement-and-taxes',
+                genres: ['simulation', 'life-skills'],
+                difficulty: 'medium',
+                playtimeMinutes: 7,
+                status: 'prototype',
+                releaseTier: 'labs'
+            },
+            {
+                id: 'life-401k-enrollment',
+                title: '401(k) Enrollment',
+                externalUrl: 'https://401k-enrollment.vercel.app/',
+                thumbnail: 'assets/thumbnails/life-401k-enrollment.webp',
+                learningObjective: 'Practice choosing a contribution rate, match strategy, and basic retirement account setup.',
+                topic: 'retirement-and-taxes',
+                genres: ['simulation', 'life-skills'],
+                difficulty: 'medium',
+                playtimeMinutes: 7,
+                status: 'prototype',
+                releaseTier: 'labs'
+            }
+        ].map(normalizeGame);
+
+        function normalizeGame(game) {
+            return {
+                ...game,
+                thumb: game.thumbnail,
+                tags: game.genres,
+                diff: game.difficulty,
+                customUrl: true
+            };
+        }
+
+        async function loadCanonicalManifest() {
+            const response = await fetch('data/games.manifest.json', { cache: 'no-store' });
+            if (!response.ok) throw new Error(`Manifest request failed: ${response.status}`);
+            const manifest = await response.json();
+            manifestCache = manifest;
+            if (manifest.schemaVersion !== 2 || !Array.isArray(manifest.games)) {
+                throw new Error('Unsupported or invalid game manifest');
+            }
+
+            const homepageCatalog = manifest.games.filter(game =>
+                game.releaseTier !== 'archived' &&
+                game.status !== 'archived' &&
+                !hiddenHomepageIds.has(game.id)
+            );
+
+            games = homepageCatalog.map(normalizeGame);
+            labSpotlightGames = homepageCatalog
+                .filter(game => ['labs', 'candidate'].includes(game.releaseTier) && !(game.genres || []).some(tag => tag === 'tool' || tag === 'calculator' || tag === 'simulator'))
+                .sort((a, b) => String(b.lastReviewed).localeCompare(String(a.lastReviewed)))
+                .slice(0, 14)
+                .map(normalizeGame);
+            toolGames = manifest.games
+                .filter(game => game.releaseTier !== 'archived' && game.status !== 'archived' && !hiddenHomepageIds.has(game.id))
+                .filter(game => ['labs', 'candidate'].includes(game.releaseTier) && (game.genres || []).some(tag => tag === 'tool' || tag === 'calculator' || tag === 'simulator'))
+                .map(game => normalizeGame({ ...game, thumbnail: toolThumbnailOverrides[game.id] || game.thumbnail }));
+            filteredGames = games;
+            flagshipIds = games
+                .filter(game => game.status === 'flagship' || game.releaseTier === 'candidate')
+                .sort((a, b) => (a.featuredOrder || 999) - (b.featuredOrder || 999))
+                .map(game => game.id);
+            newIds = [...games]
+                .sort((a, b) => String(b.lastReviewed).localeCompare(String(a.lastReviewed)))
+                .slice(0, 5)
+                .map(game => game.id);
+        }
+
+        // ===== RENDER FUNCTIONS =====
+        function escapeAttr(value) {
+            return String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function escapeHtml(value) {
+            return String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        }
+
+        function showComingSoon(title, text, emoji) {
+            if (title) document.getElementById('comingSoonTitle').innerText = title;
+            if (text) document.getElementById('comingSoonText').innerText = text;
+            if (emoji) document.getElementById('comingSoonEmoji').innerText = emoji;
+            document.getElementById('comingSoonPopup').style.display = 'flex';
+        }
+
+        function closeComingSoon() {
+            document.getElementById('comingSoonPopup').style.display = 'none';
+        }
+
+        function applyTheme(theme) {
+            const dark = theme === 'dark';
+            document.body.classList.toggle('theme-dark', dark);
+            document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#050806' : '#f5f5f0');
+            const toggle = document.getElementById('themeToggle');
+            if (toggle) {
+                toggle.setAttribute('aria-pressed', String(dark));
+                toggle.setAttribute('aria-label', dark ? 'Turn off dark mode' : 'Turn on dark mode');
+            }
+        }
+
+        function initThemeToggle() {
+            const savedTheme = localStorage.getItem('mb_theme_v1') || 'dark';
+            const toggle = document.getElementById('themeToggle');
+            applyTheme(savedTheme);
+            if (!toggle) return;
+            toggle.addEventListener('click', () => {
+                const nextTheme = document.body.classList.contains('theme-dark') ? 'light' : 'dark';
+                localStorage.setItem('mb_theme_v1', nextTheme);
+                applyTheme(nextTheme);
+            });
+        }
+
+        const topicLabels = {
+            'money-basics': 'Money basics',
+            'budgeting-and-saving': 'Budget & saving',
+            'credit-and-debt': 'Credit & debt',
+            investing: 'Investing',
+            entrepreneurship: 'Business',
+            'retirement-and-taxes': 'Retirement & taxes',
+            'crypto-safety': 'Crypto safety'
+        };
+
+        function getTopicLabel(topic) {
+            return topicLabels[topic] || 'Money skills';
+        }
+
+        function createCard(g) {
+            const previewFlag = g.releaseTier === 'elite' || g.visibility === 'public' ? '' : '&preview=1';
+            const absoluteUrl = g.externalUrl || (typeof g.url === 'string' && /^https?:\/\//i.test(g.url) ? g.url : null);
+            const linkUrl = absoluteUrl || `../play/?game=${encodeURIComponent(g.id)}${previewFlag}`;
+            const favorite = getFavorites().includes(g.id);
+            const statusLabel = g.status === 'flagship' ? 'Flagship' : g.status;
+            return `<article class="game-card" data-game-id="${escapeAttr(g.id)}" data-topic="${escapeAttr(g.topic)}">
+                <a href="${escapeAttr(linkUrl)}" class="game-card-link" ${absoluteUrl ? 'target="_blank" rel="noopener noreferrer"' : ''} data-title="${escapeAttr(g.title)}" data-url="${escapeAttr(linkUrl)}" data-tag="${escapeAttr(g.tags[0])}" data-diff="${escapeAttr(g.diff)}" onclick="trackPlayFromCard(this)">
+                    <div class="game-thumb"><img src="${escapeAttr(g.thumb)}" alt="${escapeAttr(g.title)}" width="232" height="142" loading="lazy" onerror="this.remove();this.parentElement.insertAdjacentHTML('afterbegin','<div class=&quot;fallback-thumb&quot;>MB</div>')"><span class="status-badge ${escapeAttr(g.status)}">${escapeHtml(statusLabel)}</span><span class="diff">${escapeHtml(g.diff)}</span></div>
+                    <div class="game-info">
+                        <div class="game-title">${escapeHtml(g.title)}</div>
+                        <div class="game-meta"><span class="topic-label">${escapeHtml(getTopicLabel(g.topic))}</span><span aria-hidden="true">·</span><span>${escapeHtml(g.playtimeMinutes)} min</span></div>
+                        <div class="game-objective">${escapeHtml(g.learningObjective)}</div>
+                    </div>
+                </a>
+                <button class="favorite-btn" type="button" aria-label="${favorite ? 'Remove' : 'Add'} ${escapeAttr(g.title)} ${favorite ? 'from' : 'to'} favorites" aria-pressed="${favorite}" onclick="toggleFavorite('${escapeAttr(g.id)}', this)">${favorite ? '★' : '☆'}</button>
+            </article>`;
+        }
+
+        function getFavorites() {
+            try { return JSON.parse(localStorage.getItem('mb_favorites_v1') || '[]'); }
+            catch { return []; }
+        }
+
+        function getFavoriteGames() {
+            const favorites = getFavorites();
+            return favorites.map(id => filteredGames.find(g => g.id === id)).filter(Boolean);
+        }
+
+        function toggleFavorite(id, button) {
+            const favorites = getFavorites();
+            const index = favorites.indexOf(id);
+            if (index >= 0) favorites.splice(index, 1); else favorites.unshift(id);
+            localStorage.setItem('mb_favorites_v1', JSON.stringify(favorites.slice(0, 50)));
+            renderSections();
+        }
+
+        function getPopularGames() {
+            const progress = loadProgress();
+            return [...filteredGames]
+                .sort((a, b) => ((progress.games[b.title] || {}).plays || 0) - ((progress.games[a.title] || {}).plays || 0))
+                .slice(0, 10);
+        }
+
+        function getPlayedGames() {
+            const p = loadProgress();
+            return Object.entries(p.games || {})
+                .sort((a, b) => (b[1].last || 0) - (a[1].last || 0))
+                .map(([title]) => filteredGames.find(g => g.title === title))
+                .filter(Boolean)
+                .slice(0, 12);
+        }
+
+        function createCarousel(games, sectionId) {
+            if (!games.length) return '';
+            const cards = games.map(createCard).join('');
+            return `
+            <div class="section" data-section="${sectionId}">
+                <div class="carousel-wrap">
+                    <div class="carousel" id="carousel-${sectionId}">${cards}</div>
+                    <button class="carousel-arrow prev" aria-label="Scroll ${escapeAttr(sectionId)} games left" onclick="scrollCarousel('carousel-${sectionId}',-1)">‹</button>
+                    <button class="carousel-arrow next" aria-label="Scroll ${escapeAttr(sectionId)} games right" onclick="scrollCarousel('carousel-${sectionId}',1)">›</button>
+                </div>
+            </div>`;
+        }
+
+        function createSection(title, emoji, games, sectionId) {
+            if (!games.length) return '';
+            return `
+                <div class="section" data-section="${sectionId}">
+                <div class="section-header">
+                    <span class="section-title"><span class="emoji">${emoji}</span>${title}</span>
+                    <span class="section-meta">${games.length} games</span>
+                </div>
+                <div class="carousel-wrap">
+                    <div class="carousel" id="carousel-${sectionId}">${games.map(createCard).join('')}</div>
+                    <button class="carousel-arrow prev" aria-label="Scroll ${escapeAttr(sectionId)} games left" onclick="scrollCarousel('carousel-${sectionId}',-1)">‹</button>
+                    <button class="carousel-arrow next" aria-label="Scroll ${escapeAttr(sectionId)} games right" onclick="scrollCarousel('carousel-${sectionId}',1)">›</button>
+                </div>
+            </div>`;
+        }
+
+        function scrollCarousel(id, dir) {
+            const el = document.getElementById(id);
+            el.scrollBy({ left: dir * 430, behavior: 'smooth' });
+        }
+
+        // ===== HERO =====
+        function renderHero() {
+            const heroGames = flagshipIds.map(id => filteredGames.find(game => game.id === id)).filter(Boolean).slice(0, 6);
+            const fallbackHeroGames = heroGames.length ? heroGames : [...filteredGames].sort((a, b) => String(b.lastReviewed).localeCompare(String(a.lastReviewed))).slice(0, 6);
+            document.getElementById('hero').innerHTML = fallbackHeroGames.map(g => {
+                const previewFlag = g.releaseTier === 'elite' || g.visibility === 'public' ? '' : '&preview=1';
+                const linkUrl = `../play/?game=${encodeURIComponent(g.id)}${previewFlag}`;
+                return `<a href="${escapeAttr(linkUrl)}" class="hero-card" data-title="${escapeAttr(g.title)}" data-url="${escapeAttr(linkUrl)}" data-tag="${escapeAttr(g.tags[0])}" data-diff="${escapeAttr(g.diff)}" onclick="trackPlayFromCard(this)">
+                    <img src="${escapeAttr(g.thumb)}" alt="${escapeAttr(g.title)}" width="320" height="180" onerror="this.remove();this.parentElement.insertAdjacentHTML('afterbegin','<div class=&quot;fallback-thumb&quot;>MB</div>')">
+                    <div class="overlay">
+                        <div class="title">${escapeHtml(g.title)}</div>
+                        <div class="tag">${escapeHtml(g.releaseTier === 'candidate' ? 'PLAYTEST' : getTopicLabel(g.topic).toUpperCase())} · ${escapeHtml(g.playtimeMinutes)} MIN · ${escapeHtml(g.diff.toUpperCase())}</div>
+                    </div>
+                </a>`;
+            }).join('');
+        }
+
+        // ===== SECTIONS =====
+        function renderSections() {
+            const sections = document.getElementById('sections');
+            let html = '';
+            const playtestGames = [...homepagePlaytestIds]
+                .map(id => filteredGames.find(g => g.id === id))
+                .filter(Boolean);
+            
+            html += createSection('Live Playtests', 'LIVE', playtestGames, 'playtests');
+            html += createSection('All Games', 'ALL', filteredGames, 'all-games');
+            html += createSection('Continue Playing', '▶', getPlayedGames(), 'recent');
+            html += createSection('Favorites', '★', getFavoriteGames(), 'favorites');
+            html += createSection('New & Updated', '+', newIds.map(id => filteredGames.find(g => g.id === id)).filter(Boolean), 'new');
+            html += createSection('Studio Labs', 'LAB', [...labSpotlightGames, ...externalLabGames], 'studio-labs');
+            html += createSection('Life Skills Simulations', '15', lifeSkillGames, 'life-skills');
+            html += createSection('Budget & Saving', '01', filteredGames.filter(g => g.topic === 'budgeting-and-saving'), 'budgeting-and-saving');
+            html += createSection('Credit & Debt', '02', filteredGames.filter(g => g.topic === 'credit-and-debt'), 'credit-and-debt');
+            html += createSection('Investing', '03', filteredGames.filter(g => g.topic === 'investing'), 'investing');
+            html += createSection('Business & Income', '04', filteredGames.filter(g => g.topic === 'entrepreneurship'), 'entrepreneurship');
+            html += createSection('Retirement & Taxes', '05', filteredGames.filter(g => g.topic === 'retirement-and-taxes'), 'retirement-and-taxes');
+            html += createSection('Crypto Safety', '06', filteredGames.filter(g => g.topic === 'crypto-safety'), 'crypto-safety');
+            html += createSection('Money Basics', '07', filteredGames.filter(g => g.topic === 'money-basics'), 'money-basics');
+            html += createSection('Tools & Calculators', '08', toolGames, 'tools');
+            html += createSection('Complete Library', '09', filteredGames, 'all');
+            
+            sections.innerHTML = html;
+        }
+
+        // ===== SEARCH =====
+        const searchInput = document.getElementById('searchInput');
+        searchInput.addEventListener('input', () => {
+            const q = searchInput.value.toLowerCase().trim();
+            const main = document.getElementById('mainContent');
+            const searchResults = document.getElementById('searchResults');
+            const searchGrid = document.getElementById('searchGrid');
+            const hero = document.getElementById('hero');
+            const sections = document.getElementById('sections');
+            
+            if (!q) {
+                searchResults.classList.remove('active');
+                hero.style.display = 'flex';
+                sections.style.display = 'block';
+                return;
+            }
+            
+            const matches = [...filteredGames, ...externalLabGames, ...lifeSkillGames, ...toolGames].filter(g => {
+                const haystack = [g.title, g.learningObjective, g.topic, g.status, g.difficulty, ...g.tags].join(' ').toLowerCase();
+                return haystack.includes(q);
+            });
+            
+            hero.style.display = 'none';
+            sections.style.display = 'none';
+            searchResults.classList.add('active');
+            document.getElementById('resultsTitle').textContent = `Search results for “${q}”`;
+            
+            if (!matches.length) {
+                searchGrid.innerHTML = '<div class="no-results">No games found. Try a different search.</div>';
+            } else {
+                searchGrid.innerHTML = matches.map(createCard).join('');
+            }
+        });
+
+        function clearSearch(shouldRender = true) {
+            searchInput.value = '';
+            if (shouldRender) searchInput.dispatchEvent(new Event('input'));
+        }
+
+        // ===== FILTER =====
+        function setFilter(tag, btn) {
+            document.querySelectorAll('.cat-btn').forEach(button => button.classList.remove('active'));
+            const activeButton = btn || document.querySelector(`.cat-btn[data-filter="${tag}"]`);
+            if (activeButton) activeButton.classList.add('active');
+
+            clearSearch(false);
+            const hero = document.getElementById('hero');
+            const sections = document.getElementById('sections');
+            const results = document.getElementById('searchResults');
+            const grid = document.getElementById('searchGrid');
+
+            if (tag === 'all') {
+                results.classList.remove('active');
+                hero.style.display = 'flex';
+                sections.style.display = 'block';
+                return;
+            }
+
+            const matches = tag === 'tools'
+                ? toolGames
+                : tag === 'life-skills'
+                    ? lifeSkillGames
+                    : filteredGames.filter(game => game.topic === tag);
+            hero.style.display = 'none';
+            sections.style.display = 'none';
+            results.classList.add('active');
+            const title = tag === 'tools' ? 'Tools & calculators' : tag === 'life-skills' ? 'Life Skills Simulations' : getTopicLabel(tag);
+            document.getElementById('resultsTitle').textContent = `${title} · ${matches.length} games`;
+            grid.innerHTML = matches.length ? matches.map(createCard).join('') : '<div class="no-results">No games are available in this track yet.</div>';
+            results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function setFilterFromAction(tag) {
+            const btn = document.querySelector(`.cat-btn[data-filter="${tag}"]`);
+            setFilter(tag, btn);
+        }
+
+        function renderCategoryCounts() {
+            const counts = {
+                all: filteredGames.length,
+                'money-basics': filteredGames.filter(g => g.topic === 'money-basics').length,
+                'budgeting-and-saving': filteredGames.filter(g => g.topic === 'budgeting-and-saving').length,
+                'credit-and-debt': filteredGames.filter(g => g.topic === 'credit-and-debt').length,
+                investing: filteredGames.filter(g => g.topic === 'investing').length,
+                entrepreneurship: filteredGames.filter(g => g.topic === 'entrepreneurship').length,
+                'retirement-and-taxes': filteredGames.filter(g => g.topic === 'retirement-and-taxes').length,
+                'crypto-safety': filteredGames.filter(g => g.topic === 'crypto-safety').length,
+                'life-skills': lifeSkillGames.length,
+                tools: toolGames.length
+            };
+            Object.entries(counts).forEach(([key, value]) => {
+                document.querySelectorAll(`[data-count="${key}"]`).forEach(element => { element.textContent = value; });
+            });
+        }
+
+        // ===== PLAYER PROGRESS =====
+        function loadProgress() {
+            try {
+                const saved = JSON.parse(localStorage.getItem('mb_progress_v2')||'{}');
+                return { xp: 0, lvl: 1, games: {}, ...saved, games: saved.games || {} };
+            } catch {
+                return { xp: 0, lvl: 1, games: {} };
+            }
+        }
+        function saveProgress(p) { localStorage.setItem('mb_progress_v2', JSON.stringify(p)); }
+        function addXP(amount) { let p=loadProgress(); p.xp+=amount; let req=p.lvl*100; while(p.xp>=req){p.xp-=req;p.lvl++;req=p.lvl*100;} saveProgress(p); renderProgress(); }
+        function renderProgress() {
+            const p = loadProgress();
+            document.getElementById('statGames').textContent = filteredGames.length;
+            document.getElementById('statCategories').textContent = new Set(filteredGames.map(g => g.topic)).size;
+            document.getElementById('statProgress').textContent = `Lv ${p.lvl}`;
+            if (p.xp > 0 || Object.keys(p.games).length > 0) {
+                document.getElementById('navProgress').style.display = 'flex';
+                document.getElementById('playerLvl').textContent = p.lvl;
+                const req = p.lvl * 100;
+                document.getElementById('xpFill').style.width = (p.xp/req*100) + '%';
+            }
+        }
+        function trackPlay(name, url, tag, diff) {
+            let p = loadProgress();
+            if (!p.games[name]) {
+                const amount = diff === 'hard' ? 50 : diff === 'medium' ? 30 : 15;
+                p.xp += amount;
+                let req = p.lvl * 100;
+                while (p.xp >= req) {
+                    p.xp -= req;
+                    p.lvl++;
+                    req = p.lvl * 100;
+                }
+                p.games[name] = {plays:0,first:Date.now()};
+            }
+            p.games[name].plays++;
+            p.games[name].last = Date.now();
+            saveProgress(p);
+            renderProgress();
+        }
+
+        function trackPlayFromCard(card) {
+            trackPlay(card.dataset.title, card.dataset.url, card.dataset.tag, card.dataset.diff);
+        }
+
+        // Clear old cached data
+        localStorage.removeItem('mb_recent_v1');
+
+        // ===== INIT =====
+        async function initCatalog() {
+            try {
+                await loadCanonicalManifest();
+                renderCategoryCounts();
+                renderHero();
+                renderSections();
+                renderProgress();
+                if (!filteredGames.length && !lifeSkillGames.length && !toolGames.length && !labSpotlightGames.length) {
+                    document.body.classList.add('release-gated');
+                    const candidates = manifestCache.games.filter(game => game.releaseTier === 'candidate').length;
+                    const labs = manifestCache.games.filter(game => game.releaseTier === 'labs').length;
+                    document.getElementById('statGames').textContent = candidates;
+                    document.getElementById('statCategories').textContent = labs;
+                    document.querySelector('#statGames + .stat-label').textContent = 'Candidates in final review';
+                    document.querySelector('#statCategories + .stat-label').textContent = 'Experiments in Studio Labs';
+                    document.querySelector('.launch-actions').innerHTML = '<a class="launch-btn" href="../play/?game=fraud-or-nah&preview=1">Play Fraud or Nah</a><a class="launch-btn secondary" href="../labs/">Visit Studio Labs</a><a class="launch-btn secondary" href="info.html">Read the release standard</a>';
+                    document.getElementById('hero').innerHTML = '<div class="release-hold"><span>Catalog unavailable</span><strong>The game catalog is being refreshed.</strong><p>Playable builds and experiments will return after the catalog data is healthy.</p><a class="launch-btn" href="../play/?game=fraud-or-nah&preview=1">Play Fraud or Nah</a></div>';
+                    document.getElementById('sections').innerHTML = '';
+                }
+            } catch (error) {
+                console.error('MoneyBot catalog failed to load', error);
+                document.getElementById('sections').innerHTML = '<div class="no-results">The game catalog could not load. Please refresh and try again.</div>';
+            }
+        }
+        initCatalog();
+        initThemeToggle();
+    </script>
 </body>
 </html>
