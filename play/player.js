@@ -5,7 +5,7 @@
   const params = new URLSearchParams(location.search);
   const gameId = params.get('game');
   const previewMode = params.get('preview') === '1';
-  const launchpadCandidates = new Set(['fraud-or-nah', 'botstocks', 'botmarket', 'the-come-up', 'botu', 'botbank', 'botfactory', 'botpark', 'botstudio', 'botmotors', 'bot-diner', 'bot-tycoon', 'botsports', 'botsports-football', 'botsports-baseball', 'botsports-soccer', 'botfashion', 'botgym', 'bot-shot-pro']);
+  const launchpadCandidates = new Set(['fraud-or-nah', 'botstocks', 'botmarket', 'the-come-up', 'botu', 'botbank', 'botfactory', 'botpark', 'botstudio', 'botmotors', 'bot-diner', 'bot-tycoon', 'botsports', 'botsports-football', 'botsports-baseball', 'botsports-soccer', 'botfashion', 'botgym', 'bot-shot-pro', 'bottube', 'bothotel', 'botfarms', 'botconstruction', 'botestates', 'botlabs']);
   let game = null;
   let muted = false;
   let paused = false;
