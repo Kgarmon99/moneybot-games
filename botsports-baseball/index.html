@@ -9174,6 +9174,84 @@ learnUI=function(tab){if(!S||S.demo)return;UI.panel='learn';const L=LRN(),keys=O
     else if(h==='ex'){const n=Math.max(1,Math.min(LK.CH_CARDS.length,S.season-1||1));const M=openModal(`<div class="eyebrow">Season exams</div><h2>📝 Pick an exam</h2><div class="stackb">${LK.CH_CARDS.slice(0,Math.max(1,S.season-1)).map((p,i)=>`<button class="choice" data-e="${i}">Season ${i+1} exam ${LRN()['pass'+i]?'✅':''}</button>`).join('')}</div><div class="mact"><button class="btn" id="lkC">Close</button></div>`,{cls:'dark panel lk'});M.querySelectorAll('[data-e]').forEach(x=>x.onclick=()=>lkExam(+x.dataset.e));M.querySelector('#lkC').onclick=closeModal;}
     else if(h==='car'){const M=openModal(`<div class="eyebrow">Careers in sports</div><h2>💼 Real jobs</h2><div class="careers">${CAREERS.map(c=>`<div><b>${esc(c[0])}</b><p>${esc(c[1])}</p><small>🎓 ${esc(c[2])}</small></div>`).join('')}</div><div class="mact"><button class="btn pri" id="lkC">Done</button></div>`,{cls:'dark panel wide lk'});lkEarn('career');lkEarn('education');M.querySelector('#lkC').onclick=closeModal;}});};
 
+/* ---- moneyrush.js ---- */
+/* =====================================================================
+   BOTSPORTS · MONEY RUSH. Make money feel good and give a reason to
+   keep going: a payday count-up after every game, coins into your cash,
+   win-streak gate bonus, owner levels with rewards, records, and an
+   always-on "next up" rail (next upgrade, next franchise to pass,
+   season profit goal).
+   ===================================================================== */
+const RUSH0=()=>S.rush||(S.rush={streak:0,best:{night:0,att:0,streak:0,season:0},lvl:1,claimed:1,last:0,goalSeason:0});
+const OWN_XP=l=>Math.round(250e3*Math.pow(l,1.85));          /* lifetime revenue needed for owner level l+1 */
+const ownerLvl=()=>{let l=1;while(S.totals.rev>=OWN_XP(l)&&l<99)l++;return l;};
+const streakBonus=()=>Math.min(.25,.05*Math.max(0,RUSH0().streak));
+const seasonGoal=()=>{const R=RUSH0();if(R.goalSeason!==S.season){R.goalSeason=S.season;R.goal=Math.max(400e3,Math.round(((S.hist&&S.hist.length?S.hist[S.hist.length-1].rev-S.hist[S.hist.length-1].costs:0)*1.25||600e3)/50e3)*50e3);R.goalHit=0;}return R.goal;};
+(function(){const st=document.createElement('style');st.textContent=`
+#payday{position:fixed;inset:0;display:grid;place-items:center;z-index:60;pointer-events:none;opacity:0;transition:opacity .25s}#payday.on{opacity:1;pointer-events:auto}
+#payday .pd{width:min(460px,92vw);background:linear-gradient(180deg,#0B1A12,#07100B);border:2px solid #39E75F;border-radius:20px;padding:18px 22px;box-shadow:0 0 60px rgba(57,231,95,.35);font-family:Barlow,Arial,sans-serif;color:#fff;transform:scale(.9);transition:transform .3s}
+#payday.on .pd{transform:scale(1)}#payday h3{margin:0;font:900 22px 'Barlow Condensed',sans-serif;letter-spacing:.08em;color:#39E75F}#payday .sub{color:#9CA3AF;font-size:13px;margin-bottom:8px}
+#payday .ln{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:16px;opacity:0;transform:translateX(-10px);transition:all .25s}#payday .ln.show{opacity:1;transform:none}#payday .ln b{font-variant-numeric:tabular-nums}
+#payday .ln.minus b{color:#F87171}#payday .ln.bonus b{color:#FDE68A}#payday .tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:10px}#payday .tot b{font:900 44px 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}
+#payday .rec{display:none;margin-top:8px;padding:8px;border-radius:10px;background:linear-gradient(90deg,#F59E0B,#FDE68A);color:#111;font:900 18px 'Barlow Condensed',sans-serif;text-align:center;letter-spacing:.06em;animation:pdp .6s ease-in-out infinite alternate}#payday .rec.on{display:block}
+@keyframes pdp{from{transform:scale(1)}to{transform:scale(1.04)}}#payday .tap{color:#6B7280;font-size:12px;text-align:center;margin-top:8px}
+.coinfx{position:fixed;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#FFF7C2,#F59E0B 60%,#B45309);box-shadow:0 0 8px #FDE68A;z-index:61;pointer-events:none}
+#rushRail{position:fixed;left:12px;top:192px;width:270px;display:flex;flex-direction:column;gap:6px;z-index:20;font-family:Barlow,Arial,sans-serif}
+#rushRail .rr{background:rgba(8,12,18,.82);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:7px 10px;color:#fff;cursor:pointer;backdrop-filter:blur(6px)}#rushRail .rr:hover{border-color:#39E75F}
+#rushRail .rr small{display:block;color:#9CA3AF;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}#rushRail .rr b{font-size:14px}#rushRail .rr .pb{height:5px;border-radius:3px;background:rgba(255,255,255,.1);margin-top:5px;overflow:hidden}#rushRail .rr .pb i{display:block;height:100%;background:#39E75F;transition:width .4s}
+#rushRail .rr.go{border-color:#39E75F;box-shadow:0 0 14px rgba(57,231,95,.45);animation:pdp .8s ease-in-out infinite alternate}#rushRail .rr.lvl .pb i{background:linear-gradient(90deg,#F59E0B,#FDE68A)}#rushRail .rr.hot{border-color:#F97316}
+body.gn #rushRail{display:none}@media(max-width:820px){#rushRail{top:auto;bottom:96px;width:200px}#rushRail .rr:nth-child(n+3){display:none}}`;document.head.appendChild(st);
+  const pd=document.createElement('div');pd.id='payday';pd.innerHTML='<div class="pd"></div>';document.body.appendChild(pd);
+  const rail=document.createElement('div');rail.id='rushRail';document.body.appendChild(rail);})();
+
+/* ---------- win streaks pay: up to +25% at the gate ---------- */
+const _rushHR=homeRevenue;homeRevenue=function(p){const r=_rushHR(p);if(!S||S.demo)return r;const b=streakBonus();if(b){const extra=r.tix*b;r.streak=extra;r.tix+=extra;r.total+=extra;}return r;};
+
+/* ---------- coins that fly into your cash ---------- */
+function coinsTo(n,fromX,fromY){const t=document.querySelector('#hCash');if(!t)return;const r=t.getBoundingClientRect(),tx=r.left+r.width/2,ty=r.top+r.height/2;
+  for(let i=0;i<n;i++)setTimeout(()=>{const c=document.createElement('div');c.className='coinfx';document.body.appendChild(c);const sx=fromX+rand(-60,60),sy=fromY+rand(-30,30),mx=(sx+tx)/2+rand(-120,120),my=Math.min(sy,ty)-rand(60,160),t0=performance.now(),D=650+rand(0,250);
+    const step=now=>{const k=Math.min(1,(now-t0)/D),a=(1-k)*(1-k),b=2*(1-k)*k,c2=k*k;c.style.left=(a*sx+b*mx+c2*tx-9)+'px';c.style.top=(a*sy+b*my+c2*ty-9)+'px';c.style.transform=`scale(${1-k*.4})`;
+      if(k<1)requestAnimationFrame(step);else{c.remove();try{tone(880+Math.random()*440,.05,'square',.02);}catch(e){}t.parentElement.classList.remove('fu');void t.offsetWidth;t.parentElement.classList.add('fu');}};requestAnimationFrame(step);},i*45);}
+
+/* ---------- the payday count-up after every game ---------- */
+function payday(r,then){const R=RUSH0(),hr=r.hr,rows=[];
+  if(hr){rows.push(['🎟️ Tickets ('+hr.att.toLocaleString()+' fans)',hr.tix-(hr.streak||0)]);if(hr.streak)rows.push(['🔥 Win-streak bonus',hr.streak,'bonus']);rows.push(['🌭 Food',hr.food],['👕 Merch',hr.merch]);if(hr.suites)rows.push(['🥂 Suites',hr.suites]);}
+  rows.push(['📺 TV deal',r.rev.tv],['🏷️ Sponsors',r.rev.spon],['💸 Payroll + operations',-r.cost,'minus']);const net=r.revT-r.cost;
+  const rec=r.revT>R.best.night&&S.games.length>1;if(r.revT>R.best.night)R.best.night=r.revT;if(hr&&hr.att>R.best.att)R.best.att=hr.att;
+  const prev=S.games.slice(0,-1).reverse().find(x=>x.home===r.home),vs=prev&&prev.rev?(r.revT/prev.rev-1)*100:null;
+  const box=document.querySelector('#payday .pd');box.innerHTML=`<h3>${r.home?'GAME NIGHT PAYOUT':'ROAD GAME PAYOUT'}</h3><div class="sub">${r.win?'W':'L'} ${r.my}-${r.them} vs ${esc(r.opp[0])}${vs!=null?` · ${vs>=0?'▲':'▼'} ${Math.abs(vs).toFixed(0)}% vs last ${r.home?'home':'road'} game`:''}</div>
+    ${rows.map(x=>`<div class="ln ${x[2]||''}"><span>${x[0]}</span><b data-v="${x[1]}">$0</b></div>`).join('')}
+    <div class="tot"><span style="color:#9CA3AF">NET TONIGHT</span><b id="pdNet" style="color:${net>=0?'#39E75F':'#F87171'}">$0</b></div><div class="rec ${rec?'on':''}">🏆 NEW RECORD NIGHT · ${mny(r.revT)}</div><div class="tap">tap to continue</div>`;
+  const P=document.getElementById('payday');P.classList.add('on');let i=0,done=false;const lines=[...box.querySelectorAll('.ln')];
+  const count=(el,v,d)=>{const t0=performance.now();const f=now=>{const k=Math.min(1,(now-t0)/d),e=1-Math.pow(1-k,3);el.textContent=(v<0?'−':'')+mny(Math.abs(v*e));if(k<1)requestAnimationFrame(f);};requestAnimationFrame(f);};
+  const nextLine=()=>{if(done)return;if(i<lines.length){const L=lines[i++],v=+L.querySelector('b').dataset.v;L.classList.add('show');count(L.querySelector('b'),v,380);try{tone(v<0?220:440+i*70,.08,'triangle',.04);}catch(e){}setTimeout(nextLine,300);}
+    else{count(box.querySelector('#pdNet'),net,700);if(net>0){const b=box.getBoundingClientRect();coinsTo(Math.min(22,6+Math.round(Math.log10(Math.max(10,net))*2)),b.left+b.width/2,b.top+b.height-40);}try{sfx(net>=0?'big':'bad');}catch(e){}if(rec){confetti(200);try{sfx('win');}catch(e){}}setTimeout(finish,rec?3200:2400);}};
+  const finish=()=>{if(done)return;done=true;P.classList.remove('on');P.onclick=null;then&&then();};P.onclick=finish;setTimeout(nextLine,250);}
+
+/* ---------- owner levels: every dollar you earn moves the bar ---------- */
+function rushLevelCheck(){if(document.getElementById('payday').classList.contains('on'))return;const R=RUSH0(),l=ownerLvl();if(l>R.lvl){const from=R.lvl;R.lvl=l;for(let k=from+1;k<=l;k++){const cash=Math.round(OWN_XP(k-1)*.04/1e3)*1e3;S.cash+=cash;S.hype=Math.min(100,S.hype+4);
+    queueModal(()=>{const C=openModal(`<div class="report"><div class="eyebrow">Owner level up</div><h2>Level ${k} owner!</h2><div class="vs"><div><em>Bonus</em><b class="gu">+${mny(cash)}</b></div><div><em>Hype</em><b class="gu">+4</b></div><div><em>Next level at</em><b>${mny(OWN_XP(k))} earned</b></div></div><p style="color:#C9D1DA">Every dollar your team brings in moves you toward the next level. Bigger levels pay bigger bonuses.</p><div class="mact"><button class="btn pri big" id="ok" data-focus>Let's keep going</button></div></div>`,{cls:'dark panel'});confetti(180);try{sfx('win');}catch(e){}C.querySelector('#ok').onclick=closeModal;});}save();}}
+
+/* ---------- the rail: always a next thing to chase ---------- */
+function upgradeOptions(){const out=[];for(const k in UPGRADES){const u=UPGRADES[k],l=S.up[k]||0,c=u.cost&&u.cost[l];if(c==null)continue;out.push({k,n:u.name+(l?' '+'I'.repeat(Math.min(3,l+1)):''),c,i:u.icon||'🔨'});}return out.sort((a,b)=>a.c-b.c);}
+let railT=0;function rushRail(){if(!S||S.demo||titleOn()){document.getElementById('rushRail').innerHTML='';return;}const R=RUSH0(),rows=[];
+  const ups=upgradeOptions(),aff=ups.filter(u=>u.c<=S.cash).sort((a,b)=>b.c-a.c)[0],next=ups.find(u=>u.c>S.cash);
+  if(aff)rows.push(`<div class="rr go" data-go="build"><small>Ready to buy</small><b>${aff.i} ${esc(aff.n)} · ${mny(aff.c)}</b></div>`);
+  if(next)rows.push(`<div class="rr" data-go="build"><small>Next upgrade</small><b>${next.i} ${esc(next.n)}</b> <span style="color:#9CA3AF">${mny(next.c-S.cash)} to go</span><div class="pb"><i style="width:${clamp(S.cash/next.c*100,0,100)}%"></i></div></div>`);
+  const g=seasonGoal(),pr=S.seasonM.rev-S.seasonM.costs;if(pr>=g&&!R.goalHit){R.goalHit=1;const b=Math.round(g*.15/1e3)*1e3;S.cash+=b;toast(`🎯 <b>Season profit goal hit!</b> Bonus +${mny(b)}`,'good');confetti(160);try{sfx('win');}catch(e){}save();}
+  rows.push(`<div class="rr ${R.goalHit?'':''}" data-go="books"><small>Season profit goal ${R.goalHit?'✅':''}</small><b>${mny(Math.max(0,pr))} / ${mny(g)}</b><div class="pb"><i style="width:${clamp(pr/g*100,0,100)}%"></i></div></div>`);
+  try{const v=teamValue().v,t=nextTarget(v);if(t)rows.push(`<div class="rr" data-go="value"><small>Franchise value · pass next</small><b>${esc(t.n)}</b> <span style="color:#9CA3AF">${mny(t.v-v)} to go</span><div class="pb"><i style="width:${clamp(v/t.v*100,0,100)}%"></i></div></div>`);}catch(e){}
+  const l=R.lvl,a=OWN_XP(l-1)||0,b=OWN_XP(l);rows.push(`<div class="rr lvl" data-go="goals"><small>Owner level ${l} · next bonus</small><b>${mny(S.totals.rev)} earned</b><div class="pb"><i style="width:${clamp((S.totals.rev-(l>1?a:0))/(b-(l>1?a:0))*100,0,100)}%"></i></div></div>`);
+  if(R.streak>=2)rows.push(`<div class="rr hot"><small>Win streak</small><b>🔥 ${R.streak} straight · +${Math.round(streakBonus()*100)}% ticket money</b></div>`);
+  const el=document.getElementById('rushRail');el.innerHTML=rows.join('');el.querySelectorAll('[data-go]').forEach(x=>x.onclick=()=>{const p=x.dataset.go;try{if(p==='value'&&typeof valueUI==='function')valueUI();else openPanel(p);}catch(e){}});}
+setInterval(()=>{try{rushRail();if(S&&!S.demo)rushLevelCheck();}catch(e){}},600);
+
+/* ---------- hook the game result ---------- */
+const _rushDone=onGameDone;onGameDone=function(r){if(!S||S.demo)return _rushDone(r);const R=RUSH0();
+  R.streak=r.win?R.streak+1:0;if(R.streak>R.best.streak){R.best.streak=R.streak;if(R.streak>=3)toast(`🔥 <b>Longest win streak ever: ${R.streak}</b>`,'good');}
+  if(R.streak===3)toast('🔥 <b>3 straight wins!</b> Your gate now earns +15% per home game. Keep it going.','good');save();
+  payday(r,()=>_rushDone(r));};
+
 
 ['tLogo','hLogo','aLogo','bLogo'].forEach(id=>document.getElementById(id).src=MB_ASSETS.logo);
 </script>
