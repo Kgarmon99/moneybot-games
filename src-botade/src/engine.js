@@ -31,7 +31,7 @@ function initThree(){
   sun=new THREE.DirectionalLight(0xFFF1D6,1.6);sun.position.set(-18,30,22);sun.castShadow=!LOW;sun.shadow.mapSize.set(1024,1024);
   const c=sun.shadow.camera;c.left=-26;c.right=26;c.top=22;c.bottom=-14;c.near=1;c.far=90;sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;scene.add(sun);
   addEventListener('resize',resize);resize();initPost();}
-function resize(){renderer.setPixelRatio(Math.min(devicePixelRatio,LOW?1:1.5));renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;
+function resize(){renderer.setPixelRatio(Math.min(devicePixelRatio,window.QUALPR||(LOW?1:1.5)));renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;
   camera.fov=innerWidth<innerHeight?60:40;camera.updateProjectionMatrix();const c=$('#confetti');c.width=innerWidth;c.height=innerHeight;}
 function project(x,y,z){const v=V(x,y,z).project(camera);return {x:(v.x+1)/2*innerWidth,y:(1-v.y)/2*innerHeight,on:v.z<1&&v.z>-1};}
 
@@ -54,7 +54,7 @@ function makeRig(gltf,body,height,eye){
     if(n==='Silver')o.material=body;else if(n==='eyes'){o.material=MB.eye[eye||'g'];eyes.push(o);}else if(n==='Face'||n==='Hat')o.material=MB.face;else if(n==='Coin')o.material=MB.coin;else if(!n)o.material=body;});
   const root=new THREE.Group();root.add(model);const mixer=new THREE.AnimationMixer(model),acts={};gltf.animations.forEach(c=>acts[c.name]=mixer.clipAction(c));acts.Idle.play();mixer.update(Math.random()*1.5);
   const box=new THREE.Box3().setFromObject(model),h=box.max.y-box.min.y,s=height/h;model.position.y=-box.min.y;root.scale.setScalar(s);
-  const rig={root,model,mixer,acts,eyes,cur:'Idle',bones:{},body};model.traverse(o=>{if(o.isBone)rig.bones[o.name]=o;});
+  const rig={root,model,mixer,acts,eyes,cur:'Idle',bones:{},body,h:height};model.traverse(o=>{if(o.isBone)rig.bones[o.name]=o;});
   mixer.addEventListener('finished',()=>rigPlay(rig,'Idle'));root.add(blob(4.6));return rig;}
 function rigPlay(rig,name,once){const a=rig.acts[name];if(!a||(rig.cur===name&&!once))return;const prev=rig.acts[rig.cur];a.reset();a.setLoop(once?THREE.LoopOnce:THREE.LoopRepeat,once?1:Infinity);a.clampWhenFinished=false;a.play();if(prev&&prev!==a)prev.crossFadeTo(a,.2,false);rig.cur=name;}
 
