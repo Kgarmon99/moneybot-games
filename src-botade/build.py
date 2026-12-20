@@ -4,7 +4,7 @@ import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 src = lambda n: open(os.path.join(HERE, 'src', n), encoding='utf8').read()
 vend = lambda n: open(os.path.join(HERE, 'vendor', n), encoding='utf8').read()
-ORDER = ['data.js', 'engine.js', 'look.js', 'world.js', 'game.js', 'ui.js', 'main.js']
+ORDER = ['data.js', 'engine.js', 'look.js', 'world.js', 'game.js', 'ui.js', 'classic.js', 'main.js']
 game = ''.join('/* ---- %s ---- */\n%s\n' % (n, src(n)) for n in ORDER).replace('</script>', '<\\/script>')
 html = src('head.html') + src('body.html')
 html = (html.replace('/*FONT*/', vend('fredoka.css').split('</style>')[0])

@@ -71,3 +71,39 @@ const QUIZ = [
 
 const CUST_COLS = ['#F97316','#3B82F6','#22C55E','#A855F7','#EC4899','#14B8A6','#EAB308','#EF4444','#8B5CF6','#0EA5E9'];
 const CUST_NAMES = ['Zip','Bolt','Nova','Pip','Gizmo','Sprocket','Dot','Byte','Echo','Rivet','Pixel','Juno','Tink','Widget','Cog','Lumen'];
+
+/* ---------- classic Lemonade Stand touches ---------- */
+const TOWN = 'Lemonsville';
+const SIGN_COST = 25;                       // advertising signs, 25¢ each (the classic lever)
+const SIGN_BOOST = n => { let b = 0; for (let i = 0; i < n; i++) b += .14 * Math.pow(.8, i); return b; };
+const MODES = [
+  {id:'7',  days:7,  name:'7-Day Challenge',  say:'One week. How much profit can you make?'},
+  {id:'14', days:14, name:'14-Day Challenge', say:'Two weeks. Prices will go up after day 7!'},
+  {id:'30', days:30, name:'30-Day Challenge', say:'A whole month. Can you become a Lemonade Legend?'},
+  {id:'free',days:0, name:'Free Play',         say:'Play as long as you like and save for the truck.'},
+];
+/* rank by average profit per day (cents) */
+const RANKS = [
+  {min:-1e9, name:'Lemon Seed'}, {min:100, name:'Lemon Sprout'}, {min:250, name:'Stand Star'},
+  {min:450, name:'Juice Boss'},  {min:700, name:'Lemonade Legend'}];
+/* surprise events: one may show up in the morning paper (from day 3) */
+const EVENTS = {
+  heat:   {head:'HEAT WAVE HITS '+'LEMONSVILLE!', body:'It will be extra hot today. Bots will be very thirsty!', weather:'hot', thirst:1.18},
+  parade: {head:'PARADE ON MAIN STREET TODAY!', body:'A parade means lots of bots walking by your stand.', traffic:1.7, weather:'sunny'},
+  crew:   {head:'STREET CREW WORKING ON YOUR BLOCK', body:'The street is blocked, so fewer bots walk by. But the work crew gets thirsty at lunch. If your price is fair, they might buy a lot!', traffic:.45, crew:7},
+  storm:  {head:'CHANCE OF A STORM THIS AFTERNOON', body:'The morning looks cloudy. A storm might roll in later, or it might not. Do not buy too much!', weather:'cloudy', storm:.55},
+  lemons: {head:'LEMON SHORTAGE!', body:'Lemons cost twice as much today. Will you still buy them?', cost:{lemon:2}},
+  sugar:  {head:'BIG SUGAR SALE!', body:'Sugar is half price today. A good day to stock up, because sugar does not melt.', cost:{sugar:.5}},
+  bus:    {head:'SCHOOL FIELD TRIP COMING THROUGH', body:'A bus full of thirsty bots will stop by today. Have plenty of cups ready!', bus:10, weather:'sunny'},
+};
+const EVENT_BAG = ['heat','parade','crew','storm','lemons','sugar','bus','parade','crew','bus'];
+Object.assign(LESSONS, {
+  ads:      {t:'Advertising', b:'Signs tell more bots about your stand. More signs bring more bots, but each extra sign helps a little less. Spend on ads only when it pays off.'},
+  inflation:{t:'Prices go up', b:'Over time, things usually cost more. That is called inflation. When your costs go up, you may need to raise your price too.'},
+  risk:     {t:'Taking a risk', b:'When you are not sure what will happen, like a storm, buying less keeps you from losing too much money.'},
+});
+QUIZ.push(
+  d => ({topic:'ads', q:'Why do lemonade stands put up signs?', a:['So more people know about them', 'So lemons grow faster', 'To make the ice melt']}),
+  d => ({topic:'inflation', q:'Lemons cost $2 last week and $3 this week. What happened?', a:['The price went up', 'The price went down', 'Lemons became free']}),
+  d => { const s = d.pick([2,3,4]); return {topic:'ads', q:`Each sign costs 25 cents. How much do ${s} signs cost?`, a:[fm(s*25), fm(s*50), fm(25)]}; },
+);

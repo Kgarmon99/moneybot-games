@@ -6,17 +6,20 @@ const LOOK={f:.05,fT:.05,weather:'sunny',sky:null,lamps:[],bulbs:[],lampLights:[
 
 /* ---------- post-processing (skipped on slow machines) ---------- */
 let composer=null,finalPass=null;
-const FINAL={uniforms:{tDiffuse:{value:null},exposure:{value:1.0},sat:{value:1.14},vig:{value:.9},warm:{value:0},time:{value:0}},
+const FINAL={uniforms:{tDiffuse:{value:null},exposure:{value:1.0},sat:{value:1.14},vig:{value:.9},warm:{value:0},time:{value:0},retro:{value:0},aspect:{value:1.6}},
   vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader:`uniform sampler2D tDiffuse;uniform float exposure,sat,vig,warm,time;varying vec2 vUv;
+  fragmentShader:`uniform sampler2D tDiffuse;uniform float exposure,sat,vig,warm,time,retro,aspect;varying vec2 vUv;
   vec3 aces(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
-  void main(){vec3 c=aces(texture2D(tDiffuse,vUv).rgb*exposure);
+  void main(){vec2 uv=vUv;if(retro>.5){vec2 g=vec2(240.*aspect,240.);uv=(floor(uv*g)+.5)/g;}
+    vec3 c=aces(texture2D(tDiffuse,uv).rgb*exposure);
     float l=dot(c,vec3(.2126,.7152,.0722));c=max(mix(vec3(l),c,sat),0.);
     c*=mix(vec3(.97,1.,1.04),vec3(1.05,1.,.94),smoothstep(.2,.85,l));
     c*=mix(vec3(1.),vec3(1.08,.98,.86),warm);
     vec2 p=vUv-.5;c*=1.-vig*dot(p,p)*.7;
     c=mix(c*12.92,1.055*pow(max(c,vec3(.0031308)),vec3(.41667))-.055,step(.0031308,c));
     c+=(fract(sin(dot(gl_FragCoord.xy+time,vec2(12.9898,78.233)))*43758.5453)-.5)/220.;
+    if(retro>.5){float l=dot(c,vec3(.3,.59,.11));l=pow(l,1.9);l=floor(l*6.+.5)/6.;c=vec3(.2,1.,.45)*(l*1.15+.015);
+      float sl=.78+.22*sin(vUv.y*240.*6.2832);c*=sl;vec2 q=vUv-.5;c*=1.-dot(q,q)*1.4;c+=vec3(0.,.035,.01);}
     gl_FragColor=vec4(c,1.);}`};
 function initPost(){
   // soft studio environment so bots, glass and coins pick up reflections
@@ -29,7 +32,7 @@ function initPost(){
   composer=new THREE.EffectComposer(renderer,rt);composer.addPass(new THREE.RenderPass(scene,camera));
   composer.addPass(new THREE.UnrealBloomPass(new THREE.Vector2(sz.x/2,sz.y/2),.32,.5,1.25));
   finalPass=new THREE.ShaderPass(FINAL);composer.addPass(finalPass);renderer.toneMapping=THREE.NoToneMapping;
-  addEventListener('resize',()=>{const s=renderer.getDrawingBufferSize(new THREE.Vector2());composer.setSize(s.x,s.y);});}
+  const asp=()=>finalPass.uniforms.aspect.value=innerWidth/innerHeight;asp();addEventListener('resize',()=>{const s=renderer.getDrawingBufferSize(new THREE.Vector2());composer.setSize(s.x,s.y);asp();});}
 function renderFrame(t){if(composer){finalPass.uniforms.time.value=t%10;composer.render();}else renderer.render(scene,camera);}
 
 /* ---------- sky dome with a real sun ---------- */
@@ -113,7 +116,7 @@ function buildLook(){
   // sun glare sprite
   const ft=canvasTex(128,128,(c)=>{const r=c.createRadialGradient(64,64,0,64,64,64);r.addColorStop(0,'rgba(255,240,200,.9)');r.addColorStop(.25,'rgba(255,220,150,.35)');r.addColorStop(1,'rgba(255,200,120,0)');c.fillStyle=r;c.fillRect(0,0,128,128);});
   LOOK.flare=new THREE.Sprite(new THREE.SpriteMaterial({map:ft,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));LOOK.flare.scale.set(60,60,1);scene.add(LOOK.flare);
-  dressStand();}
+  dressStand();buildSigns();}
 function car(g,x,z,c){const t=new THREE.Group();t.position.set(x,0,z);g.add(t);const body=mat(c,{roughness:.25,metalness:.35});
   const b=bx(t,4.2,.8,1.9,0,.75,0,body);const cab=bx(t,2.3,.75,1.75,-.2,1.5,0,body);
   bx(t,2.1,.6,1.78,-.2,1.52,0,new THREE.MeshStandardMaterial({color:'#1E293B',roughness:.05,metalness:.6}));

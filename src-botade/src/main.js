@@ -32,7 +32,7 @@ async function boot(){bootProg(10);
   buildWorld();applyWeather('sunny');LOOK.fT=.88;setTOD(.88);refreshStand();bootProg(100);
   const sv=load();S=null;
   setTimeout(()=>{$('#boot').classList.add('done');setTimeout(()=>$('#boot').remove(),600);},200);
-  bindButtons();requestAnimationFrame(loop);showTitle();
+  bindButtons();applyClassic();requestAnimationFrame(loop);showTitle();
   if(TEST)window.__ready=true;}
 function bindButtons(){
   $('#bVoice').onclick=()=>{VOICE.on=!VOICE.on;$('#bVoice').innerHTML=VOICE.on?IC.speak:IC.mute;$('#bVoice').setAttribute('aria-label',VOICE.on?'Turn voice off':'Turn voice on');if(!VOICE.on)try{speechSynthesis.cancel();}catch(e){}};
@@ -46,10 +46,10 @@ function bindButtons(){
   document.addEventListener('pointerdown',()=>initAudio(),{once:true});}
 function openMenu(){const C=openModal(`<div class="menu"><h2>Menu</h2><div class="mact col">
   ${S.phase==='morning'?'<button class="open" id="mStore">Stand Store</button>':''}
-  <button class="ghost big" id="mLessons">Lemon Lessons</button><button class="ghost big" id="mSound">Music and sounds: ${SND.on?'on':'off'}</button><button class="ghost big" id="mTeach">Teacher report</button><button class="ghost big" id="mTitle">Title screen</button><button class="open" id="mBack" data-focus>Back to the stand</button></div></div>`,{cls:'card'});
+  <button class="ghost big" id="mLessons">Lemon Lessons</button><button class="ghost big" id="mClassic">Classic 1973 Mode: ${CLASSIC?'on':'off'}</button><button class="ghost big" id="mSound">Music and sounds: ${SND.on?'on':'off'}</button><button class="ghost big" id="mTeach">Teacher report</button><button class="ghost big" id="mTitle">Title screen</button><button class="open" id="mBack" data-focus>Back to the stand</button></div></div>`,{cls:'card'});
   const back=()=>{closeModal();if(S.phase==='morning')renderPrep();};
   C.querySelector('#mBack').onclick=back;const st=C.querySelector('#mStore');if(st)st.onclick=()=>store(false);
-  C.querySelector('#mTeach').onclick=teacherReport;C.querySelector('#mSound').onclick=()=>{initAudio();SND.on=!SND.on;$('#bSound').classList.toggle('off',!SND.on);openMenu();};C.querySelector('#mTitle').onclick=()=>{save();LOOK.fT=.88;$('#prep').hidden=true;S.phase==='open'&&endDayQuiet();S=null;UI.demo=true;CAM.mode='title';showTitle();};
+  C.querySelector('#mTeach').onclick=teacherReport;C.querySelector('#mClassic').onclick=()=>{setClassic(!CLASSIC);openMenu();};C.querySelector('#mSound').onclick=()=>{initAudio();SND.on=!SND.on;$('#bSound').classList.toggle('off',!SND.on);openMenu();};C.querySelector('#mTitle').onclick=()=>{save();LOOK.fT=.88;$('#prep').hidden=true;S.phase==='open'&&endDayQuiet();S=null;UI.demo=true;CAM.mode='title';showTitle();};
   C.querySelector('#mLessons').onclick=()=>{const ks=Object.keys(LESSONS);const C2=openModal(`<div class="menu"><h2>Lemon Lessons</h2><div class="lgrid">${ks.map(k=>`<button class="lbtn ${S.lessons[k]?'':'locked'}" data-l="${k}" ${S.lessons[k]?'':'disabled'}>${LESSONS[k].t}${S.lessons[k]?'':'<small>Play to unlock</small>'}</button>`).join('')}</div><button class="open" id="lb" data-focus>Back</button></div>`,{cls:'card'});
     C2.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>lesson(b.dataset.l,()=>openMenu()));C2.querySelector('#lb').onclick=back;};}
 function endDayQuiet(){W.custs.slice().forEach(removeCustomer);RUN.queue=[];}

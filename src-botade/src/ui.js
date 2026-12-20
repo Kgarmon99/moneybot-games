@@ -33,44 +33,50 @@ const UPICON={sign:'sign',speaker:'speaker',umbrella:'umbrella',cooler:'cooler',
 function starsHTML(n){let h='';for(let i=1;i<=5;i++)h+=n>=i?IC.star:n>=i-.5?IC.starHalf:IC.starOff;return `<span class="stars">${h}</span>`;}
 
 /* ---------- HUD ---------- */
-function hud(){document.body.classList.toggle('prep-open',!$('#prep').hidden);if(!S)return;$('#hCash').textContent=money(S.cash);$('#hDay').textContent='Day '+S.day;$('#hWx').innerHTML=IC[S.weather];$('#hStars').innerHTML=starsHTML(S.stars);
+function hud(){document.body.classList.toggle('prep-open',!$('#prep').hidden);if(!S)return;$('#hCash').textContent=money(S.cash);$('#hDay').textContent='Day '+S.day+(S.daysTotal?'/'+S.daysTotal:'');$('#hWx').innerHTML=IC[S.weather];$('#hStars').innerHTML=starsHTML(S.stars);
   const gc=S.truck?1:clamp(S.cash/S.goalCost,0,1);$('#goalFill').style.width=(gc*100)+'%';$('#goalTxt').textContent=S.truck?'Truck unlocked!':money(S.cash)+' of '+money(S.goalCost);
   if(S.phase==='open'){$('#dayhud').hidden=false;$('#dCups').textContent=cupsAvail();$('#dSold').textContent=S.today.sold;$('#dEarn').textContent=money(S.today.earned);$('#sunDot').style.left=clamp(RUN.T/DAY_SECS*100,0,100)+'%';}else $('#dayhud').hidden=true;}
 function bubbleHide(){$('#bubble').classList.remove('on');}
 
 /* ---------- morning: weather, shop, price, open ---------- */
-function showMorning(){closeModal();const w=WEATHER[S.weather];const P=$('#prep');P.hidden=false;renderPrep();
+function showMorning(){closeModal();if(S.day>1&&!S.today.paperRead){S.today.paperRead=1;newspaper(showMorning);return;}const w=WEATHER[S.weather];const P=$('#prep');P.hidden=false;renderPrep();
   if(S.day===1)say('Welcome to Bot-Ade! Every cup needs 1 lemon, 1 scoop of sugar, 1 cup and 1 scoop of ice. Buy what you need, pick a price, then open your stand!');
   else if(S.day===2&&!S.lessons.weather){lesson('weather');}
-  else say(`Day ${S.day}. ${w.say}`);}
+  else say(S.event?`Day ${S.day}. ${S.event.body}`:`Day ${S.day}. ${w.say}`);}
 function priceFace(){const w=WEATHER[S.weather],r=S.price/(w.pay*(S.up.fancy?1.2:1));
   if(r<=.6)return ['Bargain!','Lots of bots will buy, but you keep less.','#16A34A'];
   if(r<=1.0)return ['Good price','Most thirsty bots will buy.','#16A34A'];
   if(r<=1.3)return ['A little high','Some bots will say no.','#D97706'];
   return ['Too much!','Most bots will walk away.','#DC2626'];}
 function renderPrep(){const w=WEATHER[S.weather],n=cupsAvail();const lim=SUP_ORDER.filter(k=>S.inv[k]===n);
-  const [fT,fS,fC]=priceFace();const keep=S.price-CUP_COST;
+  const [fT,fS,fC]=priceFace();const cc=Math.round(cupCost()),keep=S.price-cc,sg=S.today.signs||0;
   $('#prep').innerHTML=`
   <div class="step"><div class="sn">1</div><div class="sh">Today's weather</div></div>
   <div class="wx" style="--wx:${w.sky}"><div class="wxi">${IC[S.weather]}</div><div><b>${w.name}</b><span>${w.temp}°F</span></div><button class="ghost say" data-say="wx" aria-label="Hear it">${IC.speak}</button></div>
+  ${S.event?`<div class="evt"><b>${esc(S.event.head)}</b><span>${esc(S.event.body)}</span></div>`:''}
   <div class="step"><div class="sn">2</div><div class="sh">Buy supplies</div><button class="ghost say" data-say="shop" aria-label="Hear it">${IC.speak}</button></div>
   <div class="recipe">1 cup =&nbsp;${IC.lemon}+${IC.sugar}+${IC.cup}+${IC.ice}</div>
   ${SUP_ORDER.map(k=>{const s=SUPPLIES[k],bought=S.today.boughtPacks[k]||0,low=lim.includes(k)&&n<30;return `<div class="sup ${low?'low':''}">
     <div class="si">${IC[k]}</div><div class="sinfo"><b>${s.name}</b><span>You have <em>${S.inv[k]}</em></span></div>
     ${bought?`<button class="undo" data-sell="${k}" aria-label="Undo">−</button>`:''}
-    <button class="buy" data-buy="${k}" ${S.cash<s.price?'disabled':''}><span>+${s.pack}</span><small>${money(s.price)}</small></button></div>`;}).join('')}
+    <button class="buy" data-buy="${k}" ${S.cash<supPrice(k)?'disabled':''}><span>+${s.pack}</span><small>${money(supPrice(k))}</small></button></div>`;}).join('')}
   <div class="make ${n?'':'zero'}"><span>You can make</span><b>${n}</b><span>cups</span></div>
   ${n&&lim.length<4&&n<40?`<div class="hint">Need more ${lim.map(k=>SUPPLIES[k].name.toLowerCase()).join(' and ')} to make more cups.</div>`:''}
   ${S.inv.ice>0&&!S.up.cooler?`<div class="hint ice">${IC.ice} Leftover ice melts tonight.</div>`:''}
-  <div class="step"><div class="sn">3</div><div class="sh">Pick a price</div><button class="ghost say" data-say="price" aria-label="Hear it">${IC.speak}</button></div>
+  <div class="step"><div class="sn">3</div><div class="sh">Put up signs</div><button class="ghost say" data-say="signs" aria-label="Hear it">${IC.speak}</button></div>
+  <div class="sup sign"><div class="si">${IC.sign}</div><div class="sinfo"><b>${sg} sign${sg===1?'':'s'}</b><span>${sg?'+'+Math.round(SIGN_BOOST(sg)*100)+'% more bots walk by':money(SIGN_COST)+' each · bring more bots'}</span></div>
+    <button class="undo" data-sign="-1" ${sg?'':'disabled'} aria-label="Fewer signs">−</button><button class="buy" data-sign="1" ${sg>=5||S.cash<SIGN_COST?'disabled':''}><span>+1</span><small>${money(SIGN_COST)}</small></button></div>
+  <div class="step"><div class="sn">4</div><div class="sh">Pick a price</div><button class="ghost say" data-say="price" aria-label="Hear it">${IC.speak}</button></div>
   <div class="price"><button class="pm" data-p="-1" aria-label="Lower price">−</button><div class="pv"><b>${money(S.price)}</b><span style="color:${fC}">${fT}</span></div><button class="pm" data-p="1" aria-label="Raise price">+</button></div>
   <div class="hint">${fS}</div>
-  <div class="keep ${keep>0?'':'neg'}">Each cup costs <b>50¢</b> to make. You keep <b>${keep>=0?money(keep):'nothing'}</b> per cup${keep<0?' (you lose money!)':''}.</div>
+  <div class="keep ${keep>0?'':'neg'}">Each cup costs <b>${cc}¢</b> to make. You keep <b>${keep>=0?money(keep):'nothing'}</b> per cup${keep<0?' (you lose money!)':''}.</div>
   <button class="open" id="btnOpen" ${n?'':'disabled'}>Open the stand!</button>`;
   $$('#prep [data-buy]').forEach(b=>b.onclick=()=>{initAudio();const k=b.dataset.buy;if(buyPack(k)){if(!S.seen['b_'+k]){S.seen['b_'+k]=1;say(SUPPLIES[k].say);}renderPrep();hud();}else say('Not enough money in the jar for that.');});
+  $$('#prep [data-sign]').forEach(b=>b.onclick=()=>{initAudio();if(buySign(+b.dataset.sign)){if(!S.seen.signtalk){S.seen.signtalk=1;say('Signs cost 25 cents. Each sign brings more bots to your stand, but each extra sign helps a little less.');}renderPrep();hud();}});
   $$('#prep [data-sell]').forEach(b=>b.onclick=()=>{sellBackPack(b.dataset.sell);renderPrep();hud();});
-  $$('#prep [data-p]').forEach(b=>b.onclick=()=>{initAudio();const i=PRICES.indexOf(S.price),j=clamp(i+(+b.dataset.p),0,PRICES.length-1);S.price=PRICES[j];sfx('tap');renderPrep();const f=priceFace();if(!S.seen.pricetalk){S.seen.pricetalk=1;say('Each cup costs 50 cents to make. If you charge more, you keep the rest.');}else say(money(S.price)+'. '+f[0]+' '+f[1]);});
-  $$('#prep [data-say]').forEach(b=>b.onclick=()=>{const k=b.dataset.say;if(k==='wx')say(w.say,1);if(k==='shop')say('Every cup needs 1 lemon, 1 scoop of sugar, 1 cup and 1 scoop of ice. You can make '+n+' cups right now.',1);if(k==='price')say('Each cup costs 50 cents to make. Pick a price higher than that so you keep some money.',1);});
+  $$('#prep [data-p]').forEach(b=>b.onclick=()=>{initAudio();const i=PRICES.indexOf(S.price),j=clamp(i+(+b.dataset.p),0,PRICES.length-1);S.price=PRICES[j];sfx('tap');renderPrep();const f=priceFace();if(!S.seen.pricetalk){S.seen.pricetalk=1;say('Each cup costs '+Math.round(cupCost())+' cents to make. If you charge more, you keep the rest.');}else say(money(S.price)+'. '+f[0]+' '+f[1]);});
+  $$('#prep [data-say]').forEach(b=>b.onclick=()=>{const k=b.dataset.say;if(k==='wx')say(w.say,1);if(k==='shop')say('Every cup needs 1 lemon, 1 scoop of sugar, 1 cup and 1 scoop of ice. You can make '+n+' cups right now.',1);if(k==='price')say('Each cup costs '+cc+' cents to make. Pick a price higher than that so you keep some money.',1);if(k==='signs')say('Signs cost 25 cents each. They bring more bots to your stand. You have '+sg+' today.',1);});
+  if(S.day<=2){if(!n){const b=$('#prep [data-buy="'+lim[0]+'"]:not([disabled])');b&&b.classList.add('pulse');}else $('#btnOpen').classList.add('pulse');}
   $('#btnOpen').onclick=()=>{initAudio();if(!cupsAvail()){say('Buy supplies first! You need lemons, sugar, cups and ice.');return;}$('#prep').hidden=true;openStand();say(pick(['We are open! Here come the bots!','Open for business! Let us sell some Bot-Ade!','The stand is open! Watch the bots decide.']));};}
 
 /* ---------- end of day: the profit report ---------- */
@@ -78,20 +84,24 @@ function showReport(){const T=S.today,w=WEATHER[T.weather];const max=Math.max(T.
   const notes=[];if(T.missed)notes.push(`<li class="bad">${T.missed} thirsty bot${T.missed>1?'s':''} came when you were <b>sold out</b>.</li>`);
   if(T.pricey)notes.push(`<li class="${T.ripoff?'bad':'meh'}">${T.pricey} bot${T.pricey>1?'s':''} said your price was <b>too high</b>.</li>`);
   if(T.slow)notes.push(`<li class="meh">${T.slow} bot${T.slow>1?'s':''} left because the line was too long.</li>`);
+  if(T.stormed)notes.push(`<li class="bad">A storm rolled in, so most bots ran home.</li>`);
+  if(T.crewSold)notes.push(`<li class="good">The street crew bought <b>${T.crewSold}</b> cup${T.crewSold>1?'s':''} at lunch!</li>`);
+  if(T.busSold)notes.push(`<li class="good">The field trip bought <b>${T.busSold}</b> cup${T.busSold>1?'s':''}!</li>`);
+  if(T.signs)notes.push(`<li class="meh">You put up ${T.signs} sign${T.signs>1?'s':''} for ${money(T.signs*SIGN_COST)}.</li>`);
   if(T.melted)notes.push(`<li class="meh">${T.melted} scoop${T.melted>1?"s":""} of ice melted overnight. That was ${money(T.melted*10)} of ice.</li>`);
   if(T.starsDelta>0)notes.push(`<li class="good">Happy customers! Your stars went up.</li>`);else if(T.starsDelta<0)notes.push(`<li class="bad">Some bots left unhappy. Your stars went down.</li>`);
   const C=openModal(`<div class="report">
-    <div class="rtop">${IC[T.weather]}<div><div class="eyebrow">Day ${T.day} is done</div><h2>${T.profit>0?'Nice work!':T.profit===0?'You broke even':'A tough day'}</h2></div></div>
+    ${CLASSIC?classicReportHTML(T):''}<div class="rtop">${IC[T.weather]}<div><div class="eyebrow">Day ${T.day}${S.daysTotal?' of '+S.daysTotal:''} is done</div><h2>${T.best?'New best day!':T.profit>0?'Nice work!':T.profit===0?'You broke even':'A tough day'}</h2></div>${T.best?'<div class="badge">BEST</div>':''}</div>
     <div class="row earn"><div class="ri">${IC.coin}</div><div class="rl"><b>Money earned</b><span>${T.sold} cup${T.sold===1?'':'s'} × ${money(T.price)}</span></div><div class="rv">${money(T.earned)}</div></div>
     <div class="bar"><i style="width:${T.earned/max*100}%;background:#22C55E"></i></div>
-    <div class="row spend"><div class="ri">${IC.sugar}</div><div class="rl"><b>Money spent</b><span>supplies you bought today</span></div><div class="rv">${money(T.spent)}</div></div>
+    <div class="row spend"><div class="ri">${IC.sugar}</div><div class="rl"><b>Money spent</b><span>${T.signs?'supplies + signs':'supplies you bought today'}</span></div><div class="rv">${money(T.spent)}</div></div>
     <div class="bar"><i style="width:${T.spent/max*100}%;background:#F87171"></i></div>
     <div class="row profit ${T.profit<0?'neg':''}"><div class="ri">${IC.jar}</div><div class="rl"><b>Profit</b><span>${money(T.earned)} − ${money(T.spent)}</span></div><div class="rv">${money(T.profit)}</div></div>
     ${T.profit<0&&cupsAvail()>0?`<div class="hint">You still have supplies for ${cupsAvail()} cups tomorrow. That helps!</div>`:''}
     ${notes.length?`<ul class="notes">${notes.join('')}</ul>`:''}
     <div class="jarline">${IC.jar}<span>Money jar: <b>${money(S.cash)}</b></span>${starsHTML(S.stars)}</div>
     <button class="open" id="rNext" data-focus>Next</button></div>`,{cls:'card report-card'});
-  confettiIf(T.profit>0);
+  confettiIf(T.profit>0);if(T.best){confetti(160);sfx('win');}
   say(`You sold ${T.sold} cups and earned ${money(T.earned)}. You spent ${money(T.spent)}. ${T.profit>=0?'Your profit is '+money(T.profit)+'!':'You lost '+money(-T.profit)+' today.'}`);
   C.querySelector('#rNext').onclick=()=>{sfx('tap');afterReport();};hud();}
 function confettiIf(b){if(b){confetti(90);sfx('good');}}
@@ -100,11 +110,14 @@ function afterReport(){const steps=[];
   if(S.today.melted&&!S.lessons.melt)steps.push(()=>lesson('melt',next));
   if(S.pendingLesson&&!S.lessons[S.pendingLesson])steps.push(()=>{const k=S.pendingLesson;S.pendingLesson=null;lesson(k,next);});
   if(S.today.pricey>=3&&!S.lessons.price)steps.push(()=>lesson('price',next));
-  steps.push(()=>quiz(next));steps.push(()=>store(true));
+  if(S.today.signs&&!S.lessons.ads)steps.push(()=>lesson('ads',next));
+  if(S.today.inflation&&!S.lessons.inflation)steps.push(()=>lesson('inflation',next));
+  if(S.today.event==='storm'&&!S.lessons.risk)steps.push(()=>lesson('risk',next));
+  steps.push(()=>quiz(next));steps.push(()=>runOver()?finalSummary():store(true));
   function next(){const f=steps.shift();f&&f();}next();}
 
 /* ---------- lessons ---------- */
-function lesson(k,then){const L=LESSONS[k];S.lessons[k]=S.day;save();const icon={earn:'coin',cost:'sugar',profit:'jar',weather:'sunny',price:'coin',melt:'ice',soldout:'cup',save:'truck',invest:'sign'}[k];
+function lesson(k,then){const L=LESSONS[k];S.lessons[k]=S.day;save();const icon={earn:'coin',cost:'sugar',profit:'jar',weather:'sunny',price:'coin',melt:'ice',soldout:'cup',save:'truck',invest:'sign',ads:'sign',inflation:'lemon',risk:'rainy'}[k];
   const C=openModal(`<div class="lesson"><div class="eyebrow">Lemon Lesson</div><div class="li">${IC[icon]}</div><h2>${L.t}</h2><p>${L.b}</p>
     <div class="mact"><button class="ghost big" id="lHear">${IC.speak} Hear again</button><button class="open" id="lOk" data-focus>Got it!</button></div></div>`,{cls:'card'});
   say(L.b);C.querySelector('#lHear').onclick=()=>say(L.b,1);C.querySelector('#lOk').onclick=()=>{sfx('tap');closeModal();if(then)then();else if(S.phase==='morning')renderPrep();};}
@@ -173,8 +186,10 @@ function showTitle(){const sv=load();const C=openModal(`<div class="title">
     <div class="logo"><span class="lm">${IC.lemon}</span><h1>Bot-<em>Ade</em></h1></div>
     <p>Run your own lemonade stand in Bot City! Buy supplies, pick a price, watch the weather and save up for the Bot-Ade Truck.</p>
     <div class="mact col">${sv?`<button class="open" id="tCont" data-focus>Keep playing · Day ${sv.day}</button><button class="ghost big" id="tNew">New stand</button>`:`<button class="open" id="tNew" data-focus>Play!</button>`}</div>
-    <div class="tfoot"><span>A MoneyBot game · Grades 3–4</span></div></div>`,{cls:'card title-card'});
+    <label class="switch small"><input type="checkbox" id="tClassic" ${CLASSIC?'checked':''}><i></i><span><b>Classic 1973 Mode</b></span></label>
+    <div class="tfoot"><span>A MoneyBot game · Grades 3–4 · Inspired by the classic Lemonade Stand</span></div></div>`,{cls:'card title-card'});
   say("Hi! I'm Ade. Let's run a lemonade stand!");
   const go=st=>{initAudio();S=st;closeModal();UI.demo=false;W.custs.slice().forEach(removeCustomer);startDay();hud();showMorning();CAM.mode='play';};
-  const n=C.querySelector('#tNew');n.onclick=()=>{if(sv&&!n.dataset.sure){n.dataset.sure=1;n.textContent='Start over? Tap again';return;}go(newState());};
+  const n=C.querySelector('#tNew');n.onclick=()=>{if(sv&&!n.dataset.sure){n.dataset.sure=1;n.textContent='Start over? Tap again';return;}modeSelect(m=>go(newState('',m)));};
+  C.querySelector('#tClassic').onchange=ev=>{setClassic(ev.target.checked);sfx('tap');};
   const c=C.querySelector('#tCont');if(c)c.onclick=()=>go(sv);}

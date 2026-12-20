@@ -125,6 +125,7 @@ let CID=0;
 function spawnCustomer(o){const col=pick(CUST_COLS);const r=makeRig(GLTF.crowd,mat(col,{roughness:.4}),rand(1.15,1.45),pick(['g','b','p','y']));
   const dir=o.dir||(Math.random()<.5?1:-1);const z=LANE_Z+rand(-.9,.9);r.root.position.set(-dir*28,0,z);r.root.rotation.y=dir>0?Math.PI/2:-Math.PI/2;W.g.add(r.root);
   if(S&&S.weather==='rainy'&&Math.random()<.7){const u=new THREE.Group();cy(u,.03,.03,1.4,0,1.2,0,mat('#374151'),6);const c=new THREE.Mesh(new THREE.ConeGeometry(.9,.45,10,1,true),mat(pick(['#EF4444','#3B82F6','#F59E0B','#10B981']),{side:THREE.DoubleSide}));c.position.y=1.95;u.add(c);u.scale.setScalar(1/r.root.scale.x);u.position.x=.35/r.root.scale.x;r.root.add(u);}
+  if(o.crew)hardHat(r);
   const c=Object.assign({id:++CID,r,dir,z,state:'walk',speed:rand(2.1,2.9),t:0,name:pick(CUST_NAMES)},o);rigPlay(r,r.acts.Walk?'Walk':'Idle');W.custs.push(c);return c;}
 function walkTo(c,target,dt){const p=c.r.root.position,dx=target.x-p.x,dz=target.z-p.z,d=Math.hypot(dx,dz);if(d<.06)return true;const s=Math.min(d,c.speed*dt);p.x+=dx/d*s;p.z+=dz/d*s;
   const want=Math.atan2(dx,dz);let diff=want-c.r.root.rotation.y;diff=Math.atan2(Math.sin(diff),Math.cos(diff));c.r.root.rotation.y+=diff*Math.min(1,dt*10);
