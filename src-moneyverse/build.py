@@ -16,7 +16,14 @@ def rgb(h): h = h.lstrip('#'); return ','.join(str(int(h[i:i+2], 16)) for i in (
 def build(gid):
     cfgsrc = open(os.path.join(HERE, 'games', gid, 'cfg.js'), encoding='utf8').read()
     C = meta(cfgsrc)
-    game = '/* ---- cfg ---- */\n' + cfgsrc + '\n' + ''.join('/* ---- %s ---- */\n%s\n' % (n, core(n)) for n in ORDER)
+    # optional per-game 3D scene + Blender-made models (games/<id>/scene.js, games/<id>/assets.glb)
+    gdir = os.path.join(HERE, 'games', gid)
+    scene_js = open(os.path.join(gdir, 'scene.js'), encoding='utf8').read() if os.path.exists(os.path.join(gdir, 'scene.js')) else ''
+    glb = os.path.join(gdir, 'assets.glb')
+    if os.path.exists(glb):
+        import base64
+        scene_js = 'window.MB_GAME_GLB="%s";\n' % base64.b64encode(open(glb, 'rb').read()).decode() + scene_js
+    game = '/* ---- cfg ---- */\n' + cfgsrc + '\n' + ('/* ---- scene ---- */\n' + scene_js + '\n' if scene_js else '') + ''.join('/* ---- %s ---- */\n%s\n' % (n, core(n)) for n in ORDER)
     theme = core('theme.css').replace('#FF3B5C', C['accent']).replace('255,59,92', rgb(C['accent']))
     head = core('head.html')
     head = re.sub(r'<title>.*?</title>', '<title>%s · A MoneyBot Game</title>' % C['title'], head)

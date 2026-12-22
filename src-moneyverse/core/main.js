@@ -75,7 +75,7 @@ async function boot(){
   bootProg(15);initThree();renderer.toneMappingExposure=.9;setupMaterials();initFX();bootProg(26);
   const [h,c]=await Promise.all([parseGLB(MB_ASSETS.hero),parseGLB(MB_ASSETS.crowd)]);
   const clips=emoteClips();h.animations.push(...clips);c.animations.push(...clips.map(x=>x.clone()));
-  GLTF.hero=h;GLTF.crowd=c;bootProg(62);
+  GLTF.hero=h;GLTF.crowd=c;if(typeof SCENE!=='undefined'&&SCENE.load)await SCENE.load();bootProg(62);
   /* behind the title: a finished studio, so you see where you're headed */
   newState(CFG.title.replace(' Tycoon',''),CFG.styles[0].id,CFG.accent);S.demo=true;S.rooms=[1,1,1,1];S.totals.rev=2.4e6;S.totals.jobs=20;S.rep=90;
   PADS.forEach((p,i)=>S.pads[i]=Math.min(ST[p.t].cost.length,2));Object.keys(STAFF).forEach(k=>S.staff[k]=k===CFG.workerKey?3:1);

@@ -24,7 +24,7 @@ function buildPolish(){const H=hallBounds(),low=Q.t<1;
   PX.ring=new THREE.Mesh(new THREE.RingGeometry(.55,.72,40),addM(KIT.accent,{opacity:.5}));PX.ring.rotation.x=-Math.PI/2;scene.add(PX.ring);}
 function tickPolish(dt,t){let dusk=0,night=0;if(!KIT.indoor&&S&&!S.demo){const f=KIT.dayFrac();dusk=clamp((f-.72)/.2,0,1);night=clamp((f-.93)/.07,0,1)*.6;}
   PX.k=lerp(PX.k,dusk,1-Math.exp(-2*dt));const d=PX.k;if(PX.sky){PX.sky.material.uniforms.dusk.value=d;PX.sky.material.uniforms.night.value=night;}
-  if(!KIT.indoor&&!(typeof SHOW!=='undefined'&&SHOW.on)){sun.intensity=1.6-.7*d-.5*night;hemi.intensity=.5-.15*d;sun.color.setRGB(1,1-.22*d,1-.4*d);}
+  if(!KIT.indoor&&!(typeof SHOW!=='undefined'&&SHOW.on)){sun.intensity=(CFG.sunI||1.6)-.7*d-.5*night;hemi.intensity=(CFG.hemiI||.5)-.15*d;sun.color.setRGB(1,1-.22*d,1-.4*d);}
   (KIT.lampMats||[]).forEach(m=>m.emissiveIntensity=(m.userData.base||1)*(1+2.2*d));
   PX.rays.forEach((r,i)=>{if(KIT.indoor){r.rotation.z=Math.sin(t*.4+i)*.35;r.rotation.x=Math.cos(t*.3+i*1.7)*.25;r.children[0].material.opacity=W.game?.09:.035;}else r.material.opacity=(.2+.08*Math.sin(t*.6+i))*(1-d*.4)*(1-night);});
   if(PX.dust){PX.dust.rotation.y=Math.sin(t*.03)*.05;PX.dust.position.y=Math.sin(t*.2)*.3;}

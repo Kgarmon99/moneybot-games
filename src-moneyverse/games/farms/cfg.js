@@ -1,7 +1,7 @@
 /* BOTFARMS TYCOON · from Grandpa's plot to an agri-tech empire. */
 const rowsOf=(col)=>G=>{for(let k=-4;k<=4;k++)bx(G,9.6,.12,.32,0,0,k*1.05,mat(col),false);};
 const CFG={id:'botfarms',A:'Bot',B:'Farms',title:'BotFarms',kind:'Farm Business',accent:'#84CC16',
-  sky:'#A7D3F0',ground:'#6DA544',verge:'#5A9A3C',walk:'#B08A5A',startCash:400,opsBase:5,opsPerLevel:1.5,outdoor:true,
+  sky:'#A7D3F0',ground:'#6DA544',verge:'#5A9A3C',walk:'#B08A5A',startCash:400,opsBase:5,opsPerLevel:1.5,outdoor:true,sunI:2.5,hemiI:.42,lockTint:'#e8f3d8',lockAlpha:.32,
   search:'BotFarms is a 3D farming tycoon game from MoneyBot. Plant crops, tend and harvest them, choose when to sell, and grow a small plot into an agri-tech empire while learning commodity prices, weather risk, forward contracts, equipment costs and taxes.',
   tag:'Turn Grandpa\'s little plot into an agri-tech empire.',
   chips:['🌱 Plant a crop','🚜 Tap to tend','🌾 Harvest + sell','🐔 Build barns','📈 Beat the market','🏆 Top farms list'],
